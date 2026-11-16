@@ -127,7 +127,11 @@ DESIGN.md              Design system: colours, type, spacing, motion and compone
 
 ## Deployment
 
-Deployed on Vercel.
+**Hostinger VPS**: the whole platform (website, API, AI service and MySQL) runs on one server with Nginx, PM2 and HTTPS.
+Follow [the backend's deploy guide](https://github.com/webnion/webnionbackend/tree/main/deploy/hostinger). The website runs
+with `next start` on `127.0.0.1:3000`, and its settings live in `.env.production.local`.
+
+**Vercel**:
 
 ```bash
 vercel deploy --prod
