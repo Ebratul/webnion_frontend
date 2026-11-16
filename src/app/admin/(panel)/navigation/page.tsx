@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/admin/ui';
 import { getDictionary } from '@/i18n';
 import type { LocalizedValue } from '@/lib/admin/resources';
 import { adminFetch } from '@/lib/admin/session';
-import { defaultCompanyLinks, defaultNavigation, withNewPages } from '@/lib/navigation';
+import { defaultCompanyLinks, defaultNavigation, withCurrentPaths, withNewPages } from '@/lib/navigation';
 import { DEFAULT_CONTACT } from '@/lib/site';
 import type { SiteSettings } from '@/lib/siteSettings';
 import { applyTextOverrides } from '@/lib/siteText';
@@ -17,7 +17,7 @@ export default async function NavigationPage() {
   const en = applyTextOverrides(getDictionary('en'), settings.text.en);
   const bn = applyTextOverrides(getDictionary('bn'), settings.text.bn);
   const contact = { ...DEFAULT_CONTACT, ...settings.contact };
-  const saved = settings.navigation;
+  const saved = settings.navigation && withCurrentPaths(settings.navigation);
   // Menus saved before the Company column existed start it from its default links, and new pages show as the site does
   const initial = saved ? withNewPages({ ...saved, footerCompany: saved.footerCompany ?? defaultCompanyLinks(en, bn, contact) }, en, bn) : defaultNavigation(en, bn, contact);
 

@@ -58,7 +58,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         {show('process') && <Process t={t.process} />}
         {show('pricing') && <Pricing locale={locale} t={t.pricing} plans={data.pricingPlans} taka={options.takaPrices} />}
         {show('technologies') && <Technologies t={t.technologies} items={data.technologies} />}
-        {show('blog') && <BlogSection locale={locale} t={t.blog} posts={data.blogPosts} />}
+        {show('blog') && <BlogSection locale={locale} t={t.blog} posts={data.blogPosts} afterPlain={show('technologies') && data.technologies.length > 0} />}
         {show('faq') && <Faqs t={t.faq} faqs={data.faqs} founder={data.team[0]} />}
         <FinalInquiry locale={locale} t={t.inquiry} closeLabel={t.a11y.close} services={data.services} plans={data.pricingPlans} />
       </PageShell>

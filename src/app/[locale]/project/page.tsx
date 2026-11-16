@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PageBanner } from '@/components/layout/PageBanner';
 import { PageShell } from '@/components/layout/PageShell';
+import { FilterChips } from '@/components/ui/FilterChips';
 import { ShowMoreGrid } from '@/components/ui/ShowMoreGrid';
 import { ProjectCard } from '@/components/ui/ProjectCard';
 import { isLocale } from '@/i18n/config';
@@ -44,25 +45,19 @@ export default async function ProjectsPage({ params, searchParams }: PageProps) 
   const active = isProjectType(type) ? type : undefined;
   const projects = active ? all.filter((project) => projectType(project) === active) : all;
 
-  const chip = (selected: boolean) =>
-    `inline-flex min-h-11 shrink-0 items-center rounded-full border px-5 text-sm font-medium transition-colors duration-200 ${selected ? 'border-primary bg-primary text-white shadow-[0_10px_24px_-14px_var(--primary)]' : 'border-line hover:border-primary hover:text-primary dark:hover:text-accent'}`;
-
   return (
     <PageShell locale={locale}>
       <PageBanner titleLines={t.titleLines} subtitle={t.subtitle} homeHref={`/${locale}`} homeLabel={dictionary.nav.home} crumb={t.crumb} />
 
       <div className="container-page section-y">
         {all.length > 0 && (
-          <nav aria-label={t.filterLabel} className="no-scrollbar -mx-4 mb-10 flex gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
-            <Link href={basePath} scroll={false} aria-current={!active ? 'page' : undefined} className={chip(!active)}>
-              {t.allTypes}
-            </Link>
-            {PROJECT_TYPES.map((key) => (
-              <Link key={key} href={`${basePath}?type=${key}`} scroll={false} aria-current={active === key ? 'page' : undefined} className={chip(active === key)}>
-                {t.types[key]}
-              </Link>
-            ))}
-          </nav>
+          <FilterChips
+            label={t.filterLabel}
+            chips={[
+              { key: 'all', label: t.allTypes, href: basePath, active: !active },
+              ...PROJECT_TYPES.map((key) => ({ key, label: t.types[key], href: `${basePath}?type=${key}`, active: active === key })),
+            ]}
+          />
         )}
 
         {all.length === 0 ? (

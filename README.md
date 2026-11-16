@@ -42,7 +42,8 @@ flowchart LR
   projects, outcome cards, customer reviews, delivery stories, process, pricing, technologies, FAQs, blog and a final inquiry
   panel.
 - Listing pages for Services, Portfolio (filtered by E-commerce, Business, School and Landing Page), Products, Pricing,
-  Case Studies, Reviews, Blog and Team. Each has a detail page where it applies.
+  Case Studies and Insights (both filtered by category), Reviews and Team. Each has a detail page where it applies.
+- Custom pages written in the admin panel, such as Privacy Policy and Terms and Conditions, at `/en/<address>`.
 - Reviews page: video reviews that play in place, then screenshots of client messages with a full-screen viewer (arrows,
   keyboard and swipe).
 - Lists load in rows of twelve with a See More link, and each row rises in as it scrolls into view.
@@ -57,8 +58,8 @@ flowchart LR
 - Records: projects, customer reviews, case studies, blog posts, products, services, technologies, pricing plans, FAQs,
   team, client logos, outcome cards, delivery stories, hero backgrounds, inquiries and users. Each list can be reordered,
   and any record can be hidden without deleting it.
-- Website: homepage sections, brand (name, logos, colour), menu and footer, pricing page, every piece of website text in
-  both languages, and contact details.
+- Website: custom pages, homepage sections, brand (name, logos, colour), menu and footer, pricing page, every piece of
+  website text in both languages, and contact details.
 - Leads: inquiries with a "new" counter and a spam filter (blocked emails, domains and words, a wait between messages,
   link limits, throwaway inboxes, copied messages).
 - Settings: email server (SMTP) and media storage (Cloudinary), AI settings, AI usage and an activity log.

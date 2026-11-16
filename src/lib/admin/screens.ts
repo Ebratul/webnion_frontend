@@ -19,6 +19,7 @@ import {
   MessageSquareQuote,
   Newspaper,
   Package,
+  ScrollText,
   Palette,
   PanelsTopLeft,
   ShieldBan,
@@ -50,6 +51,7 @@ export const RESOURCE_ICONS: Record<string, LucideIcon> = {
   technologies: Cpu,
   inquiries: Inbox,
   'blog-posts': Newspaper,
+  pages: ScrollText,
   users: UserCog,
 };
 

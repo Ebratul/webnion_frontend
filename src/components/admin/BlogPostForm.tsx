@@ -17,6 +17,7 @@ interface PostValues {
   excerpt: LocalizedValue;
   cover: string;
   coverAlt: LocalizedValue;
+  category: LocalizedValue;
   tags: string;
   content: Record<'en' | 'bn', Block[]>;
   seoTitle: LocalizedValue;
@@ -244,6 +245,55 @@ const TopicsField = ({ value, onChange }: { value: string; onChange: (value: str
   );
 };
 
+// Categories already used, so the same one is not typed two ways ("Ecommerce" and "E-commerce")
+export const useBlogCategories = () => {
+  const [categories, setCategories] = useState<LocalizedValue[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/admin/blog-posts/all')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { data?: { category?: LocalizedValue | null }[] } | null) => {
+        if (cancelled || !body?.data) return;
+        const seen = new Map<string, LocalizedValue>();
+        for (const post of body.data) if (post.category?.en) seen.set(post.category.en.toLowerCase(), post.category);
+        setCategories([...seen.values()].sort((a, b) => a.en.localeCompare(b.en)));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return categories;
+};
+
+// One main subject per post, in both languages. Picking a known English name fills in its Bangla name too.
+const CategoryField = ({ value, onChange }: { value: LocalizedValue; onChange: (next: LocalizedValue) => void }) => {
+  const known = useBlogCategories();
+  const listId = 'blog-category-options';
+  const pick = (english: string) => {
+    const match = known.find((category) => category.en.toLowerCase() === english.trim().toLowerCase());
+    onChange(match && !value.bn.trim() ? { en: english, bn: match.bn } : { ...value, en: english });
+  };
+  return (
+    <div>
+      <label htmlFor="field-category-en" className={`${smallLabel} flex items-center gap-1.5`}>
+        <FileText aria-hidden className="size-3" />
+        Category
+      </label>
+      <div className="grid gap-2">
+        <input id="field-category-en" list={listId} value={value.en} maxLength={60} onChange={(event) => pick(event.target.value)} placeholder="E-commerce" autoComplete="off" className={inputClass} />
+        <input id="field-category-bn" lang="bn" value={value.bn} maxLength={60} onChange={(event) => onChange({ ...value, bn: event.target.value })} placeholder="বাংলায় (ঐচ্ছিক)" aria-label="Category in Bangla" className={inputClass} />
+      </div>
+      <datalist id={listId}>
+        {known.map((category) => (
+          <option key={category.en} value={category.en} />
+        ))}
+      </datalist>
+      <p className="mt-1.5 text-[0.7rem] leading-relaxed text-muted">Groups posts on the Insights page. Pick one you used before to keep them together.</p>
+    </div>
+  );
+};
+
 // What the post looks like as a Google result, from the search fields or the title and summary
 const SearchPreview = ({ title, description, slug }: { title: string; description: string; slug: string }) => {
   const host = SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -254,7 +304,7 @@ const SearchPreview = ({ title, description, slug }: { title: string; descriptio
           <Globe aria-hidden className="size-3.5" />
         </span>
         <span className="truncate">
-          {host} › en › blog › {slug || 'page-address'}
+          {host} › en › insights › {slug || 'page-address'}
         </span>
       </p>
       <p className="mt-2 line-clamp-1 text-[1.05rem] font-medium text-[#99c3ff]">{title || 'The post title appears here'}</p>
@@ -320,6 +370,7 @@ export const BlogPostForm = ({ row }: { row?: Row }) => {
     { label: 'Cover picture', done: Boolean(values.cover), target: 'post-cover' },
     { label: 'Cover description', done: Boolean(values.cover && values.coverAlt.en.trim()), target: 'field-coverAlt-en' },
     { label: `Article, 300+ words (${words})`, done: words >= 300, target: 'post-article' },
+    { label: 'Category', done: Boolean(values.category.en.trim()), target: 'field-category-en' },
     { label: 'At least one topic', done: tagCount > 0, target: 'field-tags' },
     { label: 'Bangla version (optional)', done: Boolean(values.title.bn.trim() && values.content.bn.length), target: 'field-title-bn' },
   ];
@@ -407,7 +458,7 @@ export const BlogPostForm = ({ row }: { row?: Row }) => {
               <div className={`flex min-h-11 items-stretch overflow-hidden rounded-xl border bg-surface-2 transition-[border-color,box-shadow] duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25 hover:border-white/25 ${errors.slug ? 'border-red-400/70' : 'border-line'}`}>
                 <span className="flex select-none items-center gap-1.5 border-r border-line bg-white/[0.03] px-3 text-xs text-muted">
                   <Link2 aria-hidden className="size-3.5" />
-                  /blog/
+                  /insights/
                 </span>
                 <input
                   id="field-slug"
@@ -540,6 +591,7 @@ export const BlogPostForm = ({ row }: { row?: Row }) => {
                 <label htmlFor="field-authorName" className={smallLabel}>Author</label>
                 <input id="field-authorName" value={values.authorName} maxLength={120} onChange={(event) => set('authorName', event.target.value)} placeholder="Webnion Team" className={inputClass} />
               </div>
+              <CategoryField value={values.category} onChange={(next) => set('category', next)} />
               <div>
                 <label htmlFor="field-tags" className={`${smallLabel} flex items-center gap-1.5`}>
                   <Tag aria-hidden className="size-3" />

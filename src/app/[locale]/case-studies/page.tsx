@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { PageBanner } from '@/components/layout/PageBanner';
 import { PageShell } from '@/components/layout/PageShell';
 import { CardCover } from '@/components/ui/CardCover';
+import { FilterChips } from '@/components/ui/FilterChips';
 import { ShowMoreGrid } from '@/components/ui/ShowMoreGrid';
 import { coverCardBodyClass, imageCardClass } from '@/components/ui/imageCard';
 import { isLocale } from '@/i18n/config';
@@ -31,6 +32,13 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   };
 };
 
+// Most categories end the same way ("Travel Website Development"), so a chip shows only the part that differs ("Travel").
+// The filter and the cards keep the full name.
+const shortCategory = (name: string) => {
+  const short = name.replace(/\s*(website\s+development|web\s+development|website|development|ওয়েবসাইট\s+ডেভেলপমেন্ট|ওয়েব\s+ডেভেলপমেন্ট|ওয়েবসাইট|ডেভেলপমেন্ট)\s*$/iu, '').trim();
+  return short || name;
+};
+
 export default async function CaseStudiesPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -41,26 +49,33 @@ export default async function CaseStudiesPage({ params, searchParams }: PageProp
   const basePath = `/${locale}/case-studies`;
 
   const all = await getCaseStudies(locale);
-  const studies = category ? all.filter((study) => study.category === category) : all;
+  // Categories as written in the admin panel, the ones with most case studies first
+  const counts = new Map<string, number>();
+  for (const study of all) if (study.category) counts.set(study.category, (counts.get(study.category) ?? 0) + 1);
+  const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], locale)).map(([name]) => name);
+  const active = category && counts.has(category) ? category : undefined;
+  const studies = active ? all.filter((study) => study.category === active) : all;
 
   return (
     <PageShell locale={locale}>
       <PageBanner titleLines={t.titleLines} subtitle={t.subtitle} homeHref={`/${locale}`} homeLabel={dictionary.nav.home} crumb={t.crumb} />
 
       <div className="container-page section-y">
-        {category && (
-          <p className="mb-8 flex flex-wrap items-center gap-3 text-sm">
-            <span className="text-muted">{t.showingCategory}:</span>
-            <span className="font-medium">{category}</span>
-            <Link href={basePath} scroll={false} className="font-semibold text-accent underline-offset-4 hover:underline">{t.allCategories}</Link>
-          </p>
+        {categories.length > 1 && (
+          <FilterChips
+            label={t.filterLabel}
+            chips={[
+              { key: 'all', label: t.all, href: basePath, active: !active },
+              ...categories.map((name) => ({ key: name, label: shortCategory(name), href: `${basePath}?category=${encodeURIComponent(name)}`, active: active === name })),
+            ]}
+          />
         )}
 
         {studies.length === 0 ? (
           <p className="py-16 text-center text-muted">{t.empty}</p>
         ) : (
           // A new category starts again from the first twelve
-          <ShowMoreGrid key={category ?? 'all'} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" moreLabel={t.showMore} statusLabel={t.showing} locale={locale}>
+          <ShowMoreGrid key={active ?? 'all'} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" moreLabel={t.showMore} statusLabel={t.showing} locale={locale}>
             {studies.map((study, index) => {
               const href = `${basePath}/${study.slug}`;
               const date = study.publishedAt ? formatDayMonth(study.publishedAt, locale) : null;

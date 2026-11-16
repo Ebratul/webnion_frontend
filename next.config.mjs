@@ -16,6 +16,15 @@ var nextConfig = {
     if (!process.env.API_URL) return [];
     return [{ source: "/uploads/:path*", destination: `${new URL(process.env.API_URL).origin}/uploads/:path*` }];
   },
+  // The blog is called Insights now. Old links and search results keep working, query strings included.
+  async redirects() {
+    return [
+      { source: "/:locale(en|bn)/blog", destination: "/:locale/insights", permanent: true },
+      { source: "/:locale(en|bn)/blog/:slug", destination: "/:locale/insights/:slug", permanent: true },
+      { source: "/blog", destination: "/en/insights", permanent: true },
+      { source: "/blog/:slug", destination: "/en/insights/:slug", permanent: true }
+    ];
+  },
   async headers() {
     return [
       {

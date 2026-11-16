@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import type { Dictionary } from '@/i18n';
 import { getContact } from '@/lib/siteSettings';
@@ -50,7 +50,8 @@ export const Faqs = async ({ t, faqs, founder }: FaqsProps) => {
           <details key={faq.id} name="faq" open={index === 0} className="group rounded-2xl bg-gradient-to-r from-bg via-bg to-[#fff0ec] dark:to-surface-2 shadow-sm">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5 font-medium">
               {faq.question}
-              <Plus aria-hidden className="size-5 shrink-0 transition-transform duration-200 group-open:rotate-45" />
+              {/* Points right while closed and turns down to the answer when open */}
+              <ArrowRight aria-hidden className="size-5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-open:rotate-90" />
             </summary>
             <p className="px-5 pb-5 text-sm text-muted">{faq.answer}</p>
           </details>

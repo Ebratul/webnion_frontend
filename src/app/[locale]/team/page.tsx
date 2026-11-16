@@ -50,7 +50,7 @@ export default async function TeamPage({ params }: PageProps) {
       <section aria-labelledby="team-page-title" className="team-page section-y">
         <div className="container-page">
           <div className="reveal mx-auto mb-12 max-w-3xl text-center">
-            <p className="team-kicker mb-3.5 inline-flex items-center gap-2 text-[13px] font-semibold uppercase leading-none text-accent [&:lang(en)]:tracking-[0.11em]">{t.kicker}</p>
+            <p className="team-kicker mx-auto mb-3.5 flex w-fit items-center gap-2 text-[13px] font-semibold uppercase leading-none text-accent [&:lang(en)]:tracking-[0.11em]">{t.kicker}</p>
             <h2 id="team-page-title" className="text-[clamp(2rem,4vw,3.25rem)] font-medium leading-[1.12] [&:lang(en)]:tracking-[-0.035em]">{dictionary.team.title}</h2>
             <p className="mx-auto mt-[18px] max-w-[640px] text-[15px] leading-[1.75] text-muted md:text-base">{dictionary.team.subtitle}</p>
           </div>

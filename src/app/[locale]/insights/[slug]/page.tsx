@@ -27,7 +27,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
 
   const title = `${post.seoTitle || post.title} | ${brand.siteName}`;
   const description = post.seoDescription || post.excerpt;
-  const path = `/blog/${slug}`;
+  const path = `/insights/${slug}`;
   return {
     title,
     description,
@@ -65,7 +65,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     dateModified: post.updatedAt,
     author: post.authorName ? { '@type': 'Person', name: post.authorName } : { '@type': 'Organization', name: brand.siteName },
     publisher: { '@type': 'Organization', name: brand.siteName, url: SITE_URL },
-    mainEntityOfPage: `${SITE_URL}/${locale}/blog/${post.slug}`,
+    mainEntityOfPage: `${SITE_URL}/${locale}/insights/${post.slug}`,
     inLanguage: post.contentLocale,
     keywords: post.tags.join(', '),
   };
@@ -81,6 +81,11 @@ export default async function BlogPostPage({ params }: PageProps) {
         )}
 
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
+          {post.category && (
+            <Link href={`/${locale}/insights?category=${encodeURIComponent(post.category)}`} className="inline-flex min-h-8 items-center rounded-full border border-line bg-tint px-3 font-medium text-accent transition-colors duration-200 hover:border-primary">
+              {post.category}
+            </Link>
+          )}
           {post.authorName && (
             <span className="inline-flex items-center gap-1.5">
               <UserRound aria-hidden className="size-3.5" />
@@ -103,7 +108,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           <ul aria-label={t.tags} className="mt-4 flex flex-wrap gap-2">
             {post.tags.map((tag) => (
               <li key={tag}>
-                <Link href={`/${locale}/blog?tag=${encodeURIComponent(tag)}`} className="inline-flex min-h-8 items-center rounded-full border border-line bg-tint px-3 text-xs font-medium text-accent transition-colors duration-200 hover:border-primary">
+                <Link href={`/${locale}/insights?tag=${encodeURIComponent(tag)}`} className="inline-flex min-h-8 items-center rounded-full border border-line bg-tint px-3 text-xs font-medium text-accent transition-colors duration-200 hover:border-primary">
                   {tag}
                 </Link>
               </li>
@@ -117,14 +122,14 @@ export default async function BlogPostPage({ params }: PageProps) {
           <ContentBlocks blocks={post.content} locale={post.contentLocale} />
         </article>
 
-        <Link href={`/${locale}/blog`} className="mt-6 inline-flex items-center gap-2 py-1 text-sm text-muted transition-colors duration-200 hover:text-accent">
+        <Link href={`/${locale}/insights`} className="mt-6 inline-flex items-center gap-2 py-1 text-sm text-muted transition-colors duration-200 hover:text-accent">
           <ArrowLeft aria-hidden className="size-4" />
           {t.back}
         </Link>
       </div>
 
       {post.related.length > 0 && (
-        <section aria-labelledby="related-title" className="container-page pb-20">
+        <section aria-labelledby="related-title" className="container-page section-b">
           <h2 id="related-title" className="text-2xl font-medium sm:text-3xl">{t.related}</h2>
           <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {post.related.map((item) => (

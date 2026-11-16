@@ -75,7 +75,7 @@ export default async function ProductsPage({ params, searchParams }: PageProps) 
         <Form
           key={JSON.stringify(filters)}
           action={basePath}
-          className="relative grid gap-2 rounded-2xl border border-line bg-bg p-3 shadow-soft sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_auto]"
+          className="relative grid gap-3 rounded-2xl border border-line bg-bg p-5 shadow-soft sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_auto] lg:gap-2 lg:p-3"
         >
           <div>
             <label htmlFor="product-search" className="sr-only">{t.searchLabel}</label>

@@ -25,6 +25,7 @@ const ALLOWED_RESOURCES = new Set([
   'blog-posts',
   'ai',
   'integrations',
+  'pages',
 ]);
 
 // AI Studio writes a long article in one streamed request
@@ -32,7 +33,7 @@ export const maxDuration = 300;
 
 // An edit shows on the public site straight away instead of after the next 60 second refresh
 const refreshPublicPages = () => {
-  for (const tag of ['home', 'site', 'projects', 'case-studies', 'blog', 'blog-posts']) revalidateTag(tag, { expire: 0 });
+  for (const tag of ['home', 'site', 'projects', 'case-studies', 'blog', 'blog-posts', 'pages']) revalidateTag(tag, { expire: 0 });
   revalidatePath('/[locale]', 'layout');
 };
 

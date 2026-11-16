@@ -6,6 +6,7 @@ import type { Dictionary } from '@/i18n';
 import type { BrandSettings, Contact } from '@/lib/site';
 import { SOCIAL_LABELS, type ResolvedLink } from '@/lib/navigation';
 import type { SiteNavigation } from '@/lib/siteSettings';
+import type { CustomPage } from '@/lib/types';
 import { SocialIcon } from '../ui/SocialIcon';
 import { Logo } from './Logo';
 
@@ -17,6 +18,8 @@ interface FooterProps {
   contact: Contact;
   brand: BrandSettings;
   navigation: SiteNavigation;
+  // Custom pages marked for the footer, such as Privacy Policy and Terms
+  pages: CustomPage[];
 }
 
 // Bright in both themes. Under the pointer: pure white in dark mode, the full brand purple in light mode.
@@ -42,7 +45,9 @@ const ContactItem = ({ Icon, label, children }: { Icon: LucideIcon; label: strin
   </li>
 );
 
-export const Footer = ({ locale, t, nav, label, contact, brand, navigation }: FooterProps) => {
+export const Footer = ({ locale, t, nav, label, contact, brand, navigation, pages }: FooterProps) => {
+  // The Privacy Policy link from Contact & Links stays until a privacy page is written here
+  const hasPrivacyPage = pages.some((page) => page.slug.includes('privacy'));
 
   return (
     <footer className="site-footer border-t border-line bg-[#faf2e6] dark:bg-surface">
@@ -120,7 +125,12 @@ export const Footer = ({ locale, t, nav, label, contact, brand, navigation }: Fo
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line py-6 pr-16 text-xs text-fg/80 xl:pr-0 dark:text-white/80">
           <p>© {new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US', { useGrouping: false }).format(new Date().getFullYear())} {t.rights}</p>
-          <a href={contact.privacy} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-6 items-center transition-colors duration-200 ${linkHover}`}>{t.privacy}</a>
+          {!hasPrivacyPage && contact.privacy && (
+            <a href={contact.privacy} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-6 items-center transition-colors duration-200 ${linkHover}`}>{t.privacy}</a>
+          )}
+          {pages.map((page) => (
+            <Link key={page.id} href={`/${locale}/${page.slug}`} className={`inline-flex min-h-6 items-center transition-colors duration-200 ${linkHover}`}>{page.title}</Link>
+          ))}
           <p>{t.madeIn}</p>
         </div>
       </div>

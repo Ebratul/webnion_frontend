@@ -1,6 +1,6 @@
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import type { Locale } from '@/i18n/config';
-import type { AiPublicConfig, BlogPostDetail, BlogPostSummary, CaseStudy, CaseStudyDetail, HomeData, ProductSearchResult, ProjectDetail, ServiceDetail } from './types';
+import type { AiPublicConfig, BlogPostDetail, BlogPostSummary, CaseStudy, CaseStudyDetail, CustomPage, CustomPageDetail, HomeData, ProductSearchResult, ProjectDetail, ServiceDetail } from './types';
 
 const EMPTY_HOME: HomeData = {
   technologies: [],
@@ -54,6 +54,8 @@ export const getProject = (slug: string, locale: Locale) => getBySlug<ProjectDet
 
 export const getCaseStudy = (slug: string, locale: Locale) => getBySlug<CaseStudyDetail>('case-studies', slug, locale);
 
+export const getCustomPage = (slug: string, locale: Locale) => getBySlug<CustomPageDetail>('pages', slug, locale);
+
 const getJson = async <T>(path: string, tag: string): Promise<T> => {
   const response = await fetch(`${process.env.API_URL}${path}`, { next: { revalidate: REVALIDATE_SECONDS, tags: [tag] } });
   if (!response.ok) throw new Error(`${tag} API responded with ${response.status}`);
@@ -85,5 +87,15 @@ export const getAiPublicConfig = async (locale: Locale): Promise<AiPublicConfig>
     return body.data;
   } catch {
     return NO_ASSISTANT;
+  }
+};
+
+// Custom pages for the footer and the sitemap. An API without pages (an older backend) or a failed call leaves them out
+// instead of breaking every page that shows the footer.
+export const getCustomPages = async (locale: Locale): Promise<CustomPage[]> => {
+  try {
+    return await getJson<CustomPage[]>(`/pages?locale=${locale}`, 'pages');
+  } catch {
+    return [];
   }
 };

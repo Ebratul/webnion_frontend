@@ -162,6 +162,21 @@ export interface HomeData {
   blogPosts: BlogPostSummary[];
 }
 
+// Pages the admin writes, such as Privacy Policy, at /<locale>/<slug>
+export interface CustomPage {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  inFooter: boolean;
+  updatedAt: string;
+}
+
+export interface CustomPageDetail extends CustomPage {
+  content: ContentBlock[];
+  contentLocale: Locale;
+}
+
 export interface BlogPostSummary {
   id: string;
   slug: string;
@@ -170,6 +185,8 @@ export interface BlogPostSummary {
   cover: string | null;
   coverAlt: string;
   tags: string[];
+  // Empty when the post has none
+  category: string;
   publishedAt: string | null;
   authorName: string | null;
   readingMinutes: number;

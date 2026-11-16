@@ -37,7 +37,7 @@ const both = (en: string, bn: string): LocalizedValue => ({ en, bn });
 // The Company column until it is edited: the brand, the blog, the team and the privacy policy
 export const defaultCompanyLinks = (en: Dictionary, bn: Dictionary, contact: ContactSettings): NavLink[] => [
   { label: both('Webnion', 'Webnion'), href: '/' },
-  { label: both(en.blog.crumb, bn.blog.crumb), href: '/blog' },
+  { label: both(en.blog.crumb, bn.blog.crumb), href: '/insights' },
   { label: both(en.nav.team, bn.nav.team), href: '/team' },
   { label: both(en.footer.privacy, bn.footer.privacy), href: contact.privacy },
 ];
@@ -105,8 +105,21 @@ export const withNewPages = (navigation: NavigationSettings, en: Dictionary, bn:
 
 export const isExternal = (href: string) => /^(https?:|mailto:|tel:)/.test(href);
 
+// Pages that moved: menus saved before the move still hold the old address
+const MOVED = [{ from: /^\/blog(?=[/?#]|$)/, to: '/insights' }];
+export const currentPath = (href: string) => MOVED.reduce((path, move) => path.replace(move.from, move.to), href);
+
+// Saved menus with old addresses show and save the new ones
+export const withCurrentPaths = (navigation: NavigationSettings): NavigationSettings => {
+  const lists = ['header', 'footerQuick', 'footerCompany', 'footerServices'] as const;
+  const next = { ...navigation, headerButton: { href: currentPath(navigation.headerButton.href) } };
+  for (const key of lists) next[key] = navigation[key]?.map((link) => ({ ...link, href: currentPath(link.href) })) as NavLink[];
+  return next;
+};
+
 // Turns a stored link into one for the current language
-export const resolveHref = (href: string, locale: Locale) => {
+export const resolveHref = (rawHref: string, locale: Locale) => {
+  const href = currentPath(rawHref);
   if (href.startsWith('#')) return `/${locale}${href}`;
   if (href.startsWith('/') && !/^\/(en|bn|images|uploads)(\/|$)/.test(href)) return `/${locale}${href === '/' ? '' : href}`;
   return href;

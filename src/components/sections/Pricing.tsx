@@ -44,7 +44,7 @@ const Price = ({ plan, locale, taka }: { plan: PricingPlan; locale: Locale; taka
 const Plan = ({ plan, t, locale, taka }: { plan: PricingPlan; t: Dictionary['pricing']; locale: Locale; taka: TakaPrices }) => (
   // The cards are light wherever they sit, so they keep the light theme's accent and tint, also on the dark Pricing page
   <li
-    className={`flex flex-col rounded-3xl border p-7 [--accent:var(--accent-light)] [--tint:color-mix(in_srgb,var(--primary)_8%,transparent)] lg:p-8 ${
+    className={`flex flex-col rounded-3xl border p-6 sm:p-7 [--accent:var(--accent-light)] [--tint:color-mix(in_srgb,var(--primary)_8%,transparent)] lg:p-8 ${
       plan.isFeatured ? 'border-primary bg-[color-mix(in_srgb,var(--primary)_4%,white)] shadow-[0_24px_56px_-24px_color-mix(in_srgb,var(--primary)_45%,transparent)] ring-1 ring-primary' : 'border-[#e8e8e8] bg-white shadow-[0_14px_40px_-28px_rgb(0_0_0/0.25)]'
     }`}
   >

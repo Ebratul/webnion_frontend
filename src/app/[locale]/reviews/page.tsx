@@ -48,7 +48,7 @@ export default async function ReviewsPage({ params }: PageProps) {
         <p className="container-page section-y text-center text-muted">{t.empty}</p>
       ) : (
         <>
-          <div className="container-page pt-12">
+          <div className="container-page pt-[var(--section-space)]">
             <RatingSummary locale={locale} t={dictionary.testimonials} a11y={dictionary.a11y} testimonials={data.testimonials} />
           </div>
 

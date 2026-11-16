@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
+import { useBlogCategories } from './BlogPostForm';
 import { inputClass, labelClass } from './fields';
 import { cardClass, cardPadding, primaryButton, quietButton } from './ui';
 
@@ -72,6 +73,9 @@ export const AiStudio = ({ ready, maxPictures, isAdmin }: StudioProps) => {
   const id = useId();
   const [brief, setBrief] = useState({ topic: '', audience: '', tone: '', length: 'medium', keywords: '', notes: '' });
   const [languages, setLanguages] = useState<'en' | 'both'>('both');
+  // Saved on the draft as its Insights category
+  const [category, setCategory] = useState('');
+  const knownCategories = useBlogCategories();
   const [pictures, setPictures] = useState(Math.min(3, maxPictures));
   const [outline, setOutline] = useState<Outline | null>(null);
   const [planning, setPlanning] = useState(false);
@@ -143,7 +147,7 @@ export const AiStudio = ({ ready, maxPictures, isAdmin }: StudioProps) => {
       const response = await fetch('/api/admin/ai/studio/write', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ brief: briefPayload(), outline: { title: outline.title.trim(), angle: outline.angle.trim(), sections }, languages: languages === 'both' ? ['en', 'bn'] : ['en'], maxPictures: ready.pictures && ready.image ? pictures : 0 }),
+        body: JSON.stringify({ brief: briefPayload(), outline: { title: outline.title.trim(), angle: outline.angle.trim(), sections }, languages: languages === 'both' ? ['en', 'bn'] : ['en'], maxPictures: ready.pictures && ready.image ? pictures : 0, ...(category.trim() ? { category: category.trim() } : {}) }),
       });
       if (handle401(response)) return;
       if (!response.ok || !response.body) {
@@ -240,6 +244,16 @@ export const AiStudio = ({ ready, maxPictures, isAdmin }: StudioProps) => {
           <div className="md:col-span-2">
             <label htmlFor={`${id}-topic`} className={labelClass}>What should the article be about?</label>
             <input id={`${id}-topic`} required maxLength={300} value={brief.topic} onChange={(event) => setBrief({ ...brief, topic: event.target.value })} placeholder="For example: How a fast website helps a small shop sell more" className={`${inputClass} mt-1.5`} />
+          </div>
+          <div>
+            <label htmlFor={`${id}-category`} className={labelClass}>Category</label>
+            <input id={`${id}-category`} list={`${id}-categories`} maxLength={60} value={category} onChange={(event) => setCategory(event.target.value)} placeholder="E-commerce" autoComplete="off" className={`${inputClass} mt-1.5`} />
+            <datalist id={`${id}-categories`}>
+              {knownCategories.map((item) => (
+                <option key={item.en} value={item.en} />
+              ))}
+            </datalist>
+            <p className="mt-1.5 text-xs text-muted">Groups the post on the Insights page. Pick one you used before, or type a new one.</p>
           </div>
           <div>
             <label htmlFor={`${id}-audience`} className={labelClass}>Readers</label>
@@ -412,7 +426,7 @@ export const AiStudio = ({ ready, maxPictures, isAdmin }: StudioProps) => {
           {draft && !working && (
             <div className="mt-6 flex flex-wrap gap-2.5 border-t border-line pt-5">
               <Link href={`/admin/blog-posts/${draft.id}`} className={primaryButton}>Review and publish</Link>
-              <a href={`/en/blog/${draft.slug}`} target="_blank" rel="noopener noreferrer" className={quietButton}>
+              <a href={`/en/insights/${draft.slug}`} target="_blank" rel="noopener noreferrer" className={quietButton}>
                 <ExternalLink aria-hidden className="size-4" />
                 Link after publishing
               </a>

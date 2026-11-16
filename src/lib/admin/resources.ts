@@ -194,9 +194,9 @@ export const RESOURCES: Resource[] = [
   },
   {
     key: 'blog-posts',
-    label: 'Blog',
+    label: 'Insights',
     singular: 'Post',
-    description: 'Articles for the Blog pages. Drafts written in AI Studio land here for review. Only published posts appear on the website.',
+    description: 'Articles for the Insights pages. Drafts written in AI Studio land here for review. Only published posts appear on the website.',
     apiPath: '/blog-posts',
     listPath: '/blog-posts/all',
     group: 'Content',
@@ -204,20 +204,21 @@ export const RESOURCES: Resource[] = [
     canCreate: true,
     canDelete: true,
     rowTitle: (row) => en(row.title),
-    rowSubtitle: (row) => [row.status === 'PUBLISHED' ? 'Published' : 'Draft', row.aiGenerated ? 'Written with AI' : '', text(row.tags)].filter(Boolean).join(' · '),
+    rowSubtitle: (row) => [row.status === 'PUBLISHED' ? 'Published' : 'Draft', row.aiGenerated ? 'Written with AI' : '', en(row.category), text(row.tags)].filter(Boolean).join(' · '),
     rowImage: (row) => text(row.cover) || null,
     rowBadge: (row) => (row.status === 'PUBLISHED' ? null : 'Draft'),
-    publicHref: (row) => `/en/blog/${text(row.slug)}`,
+    publicHref: (row) => `/en/insights/${text(row.slug)}`,
     sections: [
       {
         title: 'Basics',
         description: 'Bangla is optional. Without it, Bangla readers see the English text.',
         fields: [
           { name: 'title', label: 'Title', type: 'localized', required: true },
-          { name: 'slug', label: 'Page address', type: 'slug', from: 'title', required: true, hint: 'Used in the link: /blog/this-text' },
+          { name: 'slug', label: 'Page address', type: 'slug', from: 'title', required: true, hint: 'Used in the link: /insights/this-text' },
           { name: 'excerpt', label: 'Short summary', type: 'localizedTextarea', hint: 'Shown on the blog list. One or two sentences.' },
           { name: 'cover', label: 'Cover picture', type: 'image', hint: 'Wide, at least 1200 × 675 px.' },
           { name: 'coverAlt', label: 'Cover picture description', type: 'localized', hint: 'For screen readers and search engines. Describe what the picture shows.' },
+          { name: 'category', label: 'Category', type: 'localized', hint: 'One main subject, used to group posts on the Insights page, for example: E-commerce' },
           { name: 'tags', label: 'Topics', type: 'text', hint: 'Separated by commas, for example: website, seo, speed' },
         ],
       },
@@ -323,6 +324,41 @@ export const RESOURCES: Resource[] = [
         title: 'Visibility',
         fields: [
           { name: 'isFeatured', label: 'Featured', type: 'checkbox', hint: 'Listed first.' },
+          visibility,
+        ],
+      },
+    ],
+  },
+  {
+    key: 'pages',
+    label: 'Pages',
+    singular: 'Page',
+    description: 'Your own pages, such as Privacy Policy, Terms and Conditions or Refund Policy. Each gets its own address on the website.',
+    apiPath: '/pages',
+    listPath: '/pages/all',
+    group: 'Website',
+    sortable: true,
+    canCreate: true,
+    canDelete: true,
+    rowTitle: (row) => en(row.title),
+    rowSubtitle: (row) => [`/${text(row.slug)}`, row.inFooter ? 'In the footer' : ''].filter(Boolean).join(' · '),
+    rowBadge: (row) => (row.isActive === false ? 'Hidden' : null),
+    publicHref: (row) => `/en/${text(row.slug)}`,
+    sections: [
+      {
+        title: 'Page',
+        description: 'Bangla is optional. Without it, Bangla readers see the English text.',
+        fields: [
+          { name: 'title', label: 'Title', type: 'localized', required: true, hint: 'For example: Privacy Policy' },
+          { name: 'slug', label: 'Page address', type: 'slug', from: 'title', required: true, hint: 'The page opens at /en/this-text and /bn/this-text, for example privacy-policy' },
+          { name: 'summary', label: 'Short introduction', type: 'localizedTextarea', hint: 'One or two sentences under the title. Search engines show it too.' },
+        ],
+      },
+      { title: 'Content', fields: [{ name: 'content', label: 'Content', type: 'blocks', required: true }] },
+      {
+        title: 'Visibility',
+        fields: [
+          { name: 'inFooter', label: 'Link in the footer', type: 'checkbox', hint: 'Shows the page in the bottom line of the footer, next to the copyright. Right for Privacy Policy and Terms.' },
           visibility,
         ],
       },
@@ -684,6 +720,8 @@ const NEW_DEFAULTS: Record<string, Row> = {
   testimonials: { kind: 'VIDEO' },
   'pricing-plans': { currency: 'USD' },
   users: { role: 'EDITOR', isActive: true },
+  // Most pages written here are legal pages, which belong in the footer
+  pages: { inFooter: true },
 };
 
 const EMPTY_BY_TYPE = (field: Field): unknown => {

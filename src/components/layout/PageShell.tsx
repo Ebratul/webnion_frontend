@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Locale } from '@/i18n/config';
-import { getAiPublicConfig } from '@/lib/api';
+import { getAiPublicConfig, getCustomPages } from '@/lib/api';
 import { getBrand, getContact, getNavigation, getOptions, getSiteDictionary } from '@/lib/siteSettings';
 import { ChatWidget } from '../chat/ChatWidget';
 import { ReplayOnNavigate } from '../ui/ReplayOnNavigate';
@@ -9,7 +9,15 @@ import { Header } from './Header';
 import { WhatsAppButton } from './WhatsAppButton';
 
 export const PageShell = async ({ locale, children }: { locale: Locale; children: ReactNode }) => {
-  const [t, contact, brand, navigation, options, assistant] = await Promise.all([getSiteDictionary(locale), getContact(), getBrand(), getNavigation(locale), getOptions(), getAiPublicConfig(locale)]);
+  const [t, contact, brand, navigation, options, assistant, pages] = await Promise.all([
+    getSiteDictionary(locale),
+    getContact(),
+    getBrand(),
+    getNavigation(locale),
+    getOptions(),
+    getAiPublicConfig(locale),
+    getCustomPages(locale),
+  ]);
 
   return (
     <>
@@ -22,7 +30,7 @@ export const PageShell = async ({ locale, children }: { locale: Locale; children
       </a>
       <Header locale={locale} nav={t.nav} a11y={t.a11y} brand={brand} links={navigation.header} button={navigation.headerButton} />
       <main id="main">{children}</main>
-      <Footer locale={locale} t={t.footer} nav={t.nav} label={t.a11y.footerNav} contact={contact} brand={brand} navigation={navigation} />
+      <Footer locale={locale} t={t.footer} nav={t.nav} label={t.a11y.footerNav} contact={contact} brand={brand} navigation={navigation} pages={pages.filter((page) => page.inFooter)} />
       {options.whatsappButton && <WhatsAppButton label={t.a11y.whatsapp} href={contact.whatsapp} />}
       {assistant.available && (
         <ChatWidget locale={locale} t={t.chat} inquiryErrors={t.inquiry.errors} config={assistant} endpoint={`${process.env.NEXT_PUBLIC_API_URL}/ai/chat`} storageKey={`webnion-chat-${locale}`} aboveWhatsApp={options.whatsappButton} />

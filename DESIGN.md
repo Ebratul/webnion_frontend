@@ -14,6 +14,9 @@ Section backgrounds follow the client's reference images, and the site opens in 
 - Header, cards and banners share the `container-page` edges. A box with a border or background goes inside `container-page`, never on it, because its padding would push the box past those edges.
 - **One vertical rhythm:** `--section-space` (72px on phones and tablets, 96px from 1024px up) is the only space between sections, on every page. Use `section-y`, or `section-b` when the section above has the same background. `flush-light` and `flush-dark` drop the top space when backgrounds match in only one theme.
 - **One gap:** cards side by side use `gap-5` (20px). A section heading sits `mt-12` above its content.
+- **Phones:** content sits on the 20px gutter of `container-page`; only full-bleed bands and sideways rows reach the edges.
+  Cards have 20px inside (`p-5`), larger panels and articles 24px (`p-6`). Inline-flex labels above headings make an extra
+  line box; use `flex w-fit` so the space above stays exactly `--section-space`.
 
 ## Header
 
@@ -87,6 +90,10 @@ Tokens live in `src/app/globals.css` as CSS variables and are exposed to Tailwin
 - **Client logos:** full-colour logos on white tiles, in a row that moves right to left.
 - **Project mosaic:** no border, no movement and no text on hover, only the images.
 - **Image cards:** service, product, case study, team, project, review and delivery cards share one look, taken from the client's reference: a large image, 24px corners, and text on a dark gradient at the bottom in both themes. Cards with more text use `imageCardClass` and `imageCardBodyClass`. They have no border at rest and a light `primary/40` one on hover, and images do not zoom. Project cards keep a `primary` border, using `ProjectCard`. Review cards have a glass play button that turns brand purple on hover. On the Reviews page the client's name and company sit under each card instead, so screenshots of messages stay readable, and short last rows are centred.
+- **Filter chips (`FilterChips`):** pill links, the selected one solid brand purple. On phones one row that scrolls sideways from
+  edge to edge, starting on the page's 20px gutter so it lines up with the cards; from 640px the chips wrap and centre. Case
+  study chips show the part of the category that differs ("Travel", not "Travel Website Development").
+- **FAQs:** an arrow points right while a question is closed and turns down when it opens.
 - **Project carousel:** three equal cards on desktop, two on tablet, one on phones. One card every 2 seconds, right to left. Under a hairline: Explore More Portfolio on the left, linking to `/project`, and the two arrows on the right. No counter, progress line or dots. The navy band has a soft purple light at the top and a faint fading grid (`.projects-band`).
 - **Outcome cards:** admin-managed cards above Customer Reviews. From 1024px they stick under the header and pile up, each stopping 56px lower so its small label stays visible, while the one beneath settles back a little. The step shrinks on short screens so the top card always fits. On smaller screens they are ordinary cards with a scroll reveal, because a stuck card taller than the screen could not be read.
 - **Delivery Stories:** photo cards with the text over the image, in a row that moves right to left across the full width, with no numbers. Admins add as many as they like; the row repeats them to fill wide screens and keeps the same speed per card. Each photo drifts inside its card as the page scrolls. Scroll-driven photos need `overflow-clip` on the card, because `overflow-hidden` would become their timeline.
