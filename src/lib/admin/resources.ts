@@ -194,9 +194,9 @@ export const RESOURCES: Resource[] = [
   },
   {
     key: 'blog-posts',
-    label: 'Insights',
+    label: 'Blog',
     singular: 'Post',
-    description: 'Articles for the Insights pages. Drafts written in AI Studio land here for review. Only published posts appear on the website.',
+    description: 'Articles for the Blog pages. Drafts written in AI Studio land here for review. Only published posts appear on the website.',
     apiPath: '/blog-posts',
     listPath: '/blog-posts/all',
     group: 'Content',

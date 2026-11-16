@@ -25,9 +25,8 @@ src/app/[locale]/service, project, products, case-studies   Listing pages. Filte
                         row rises in as it scrolls into view (`.show-more-grid` in globals.css); cards added while on screen rise row by
                         row on a timer (`data-enter`). Their pictures use `CardCover`, which never crops.
                         Portfolio filters by kind (E-commerce, Business, School, Landing Page), read from each project's
-                        Category words in `lib/projectTypes.ts`, so there is no separate field. Case Studies and Insights filter by
-                        their categories. All three use `FilterChips`: one sideways-scrolling row on phones on the 20px gutter,
-                        wrapped and centred from 640px
+                        Category words in `lib/projectTypes.ts`, so there is no separate field. Case Studies filter by their categories.
+                        Both use `FilterChips`: one sideways-scrolling row on phones on the 20px gutter, wrapped and centred from 640px
 src/app/[locale]/[page]    Custom pages from Website → Pages (Privacy Policy, Terms…), at /<locale>/<slug>. Pages marked for the
                         footer are linked in its bottom line; the Contact & Links privacy link shows until a privacy page exists
 src/app/admin           Admin panel with its own root layout. Screens are built from lib/admin/resources.ts
@@ -58,10 +57,10 @@ src/lib                 API client, types, formatters and contact details
   the top at once instead of gliding there. Keep it while `html` has `scroll-behavior: smooth`.
 - The theme is set on `<html data-theme>` by an inline script before paint. Changing locale remounts `<html>`, so
   `ThemeToggle` restores it in a layout effect.
-- Insights (the blog): `/[locale]/insights` (category chips; `?tag=` from topic links) and `/[locale]/insights/[slug]` with
+- Insights (the blog): `/[locale]/insights` (topic chips, `?tag=` in the address) and `/[locale]/insights/[slug]` with
   BlogPosting JSON-LD, from `getBlogPosts` and `getBlogPost`. `/blog` addresses redirect there (`next.config.mjs`), and saved
   menus holding `/blog` are shown and saved as `/insights` (`currentPath` in `lib/navigation.ts`). Posts have one category
-  `{ en, bn }`, set in `BlogPostForm` and AI Studio. The homepage section (key `blog`) shows the three newest posts.
+  `{ en, bn }`, set in `BlogPostForm` and AI Studio and shown on the article. The homepage section (key `blog`) shows the three newest posts.
 - Chat assistant (`components/chat`): `PageShell` shows `ChatWidget` when `getAiPublicConfig` says so. It calls the API's
   `/ai/chat` directly and reads Server-Sent Events. Answers are rendered by `ChatMarkdown` as React elements, never HTML,
   with links kept only for site paths and https. An inquiry the assistant proposes is shown in `InquiryCard` and sent

@@ -12,7 +12,7 @@ const chipClass = (active: boolean) =>
     active ? 'border-primary bg-primary text-white shadow-[0_10px_24px_-14px_var(--primary)]' : 'border-line hover:border-primary hover:text-primary dark:hover:text-accent'
   }`;
 
-// The filter row on Portfolio, Case Studies and Insights. On phones it is one row that scrolls sideways from edge to edge,
+// The filter row on Portfolio and Case Studies. On phones it is one row that scrolls sideways from edge to edge,
 // starting and ending on the page's own 20px gutter (container-page), so it lines up with the cards below. From 640px the
 // chips wrap and centre. Links keep the scroll position, so choosing a filter does not jump to the top.
 export const FilterChips = ({ label, chips }: { label: string; chips: FilterChip[] }) => (

@@ -17,11 +17,7 @@ export const BlogCard = ({ post, locale, t, priority = false, level = 3, keepScr
     <article className={`group ${imageCardClass}`}>
       <CardCover src={post.cover} href={href} priority={priority} />
       <div className={coverCardBodyClass}>
-        {post.category ? (
-          <Link href={`/${locale}/insights?category=${encodeURIComponent(post.category)}`} scroll={!keepScroll} className="mb-2 flex min-h-7 max-w-full items-center self-start text-xs font-medium text-accent underline-offset-4 hover:underline">
-            {post.category}
-          </Link>
-        ) : post.tags.length > 0 && (
+        {post.tags.length > 0 && (
           <p className="mb-2 flex flex-wrap gap-1.5">
             {post.tags.slice(0, 2).map((tag) => (
               <Link key={tag} href={`/${locale}/insights?tag=${encodeURIComponent(tag)}`} scroll={!keepScroll} className="rounded-full border border-white/15 px-2.5 py-0.5 text-[0.6875rem] font-medium text-accent transition-colors duration-200 hover:border-accent">

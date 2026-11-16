@@ -42,7 +42,7 @@ flowchart LR
   projects, outcome cards, customer reviews, delivery stories, process, pricing, technologies, FAQs, blog and a final inquiry
   panel.
 - Listing pages for Services, Portfolio (filtered by E-commerce, Business, School and Landing Page), Products, Pricing,
-  Case Studies and Insights (both filtered by category), Reviews and Team. Each has a detail page where it applies.
+  Case Studies (filtered by category), Insights, Reviews and Team. Each has a detail page where it applies.
 - Custom pages written in the admin panel, such as Privacy Policy and Terms and Conditions, at `/en/<address>`.
 - Reviews page: video reviews that play in place, then screenshots of client messages with a full-screen viewer (arrows,
   keyboard and swipe).

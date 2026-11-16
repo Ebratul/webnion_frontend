@@ -90,7 +90,7 @@ Tokens live in `src/app/globals.css` as CSS variables and are exposed to Tailwin
 - **Client logos:** full-colour logos on white tiles, in a row that moves right to left.
 - **Project mosaic:** no border, no movement and no text on hover, only the images.
 - **Image cards:** service, product, case study, team, project, review and delivery cards share one look, taken from the client's reference: a large image, 24px corners, and text on a dark gradient at the bottom in both themes. Cards with more text use `imageCardClass` and `imageCardBodyClass`. They have no border at rest and a light `primary/40` one on hover, and images do not zoom. Project cards keep a `primary` border, using `ProjectCard`. Review cards have a glass play button that turns brand purple on hover. On the Reviews page the client's name and company sit under each card instead, so screenshots of messages stay readable, and short last rows are centred.
-- **Filter chips (`FilterChips`):** pill links, the selected one solid brand purple. On phones one row that scrolls sideways from
+- **Filter chips (`FilterChips`, Portfolio and Case Studies):** pill links, the selected one solid brand purple. On phones one row that scrolls sideways from
   edge to edge, starting on the page's 20px gutter so it lines up with the cards; from 640px the chips wrap and centre. Case
   study chips show the part of the category that differs ("Travel", not "Travel Website Development").
 - **FAQs:** an arrow points right while a question is closed and turns down when it opens.

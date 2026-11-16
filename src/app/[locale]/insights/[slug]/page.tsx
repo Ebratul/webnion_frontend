@@ -82,9 +82,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
           {post.category && (
-            <Link href={`/${locale}/insights?category=${encodeURIComponent(post.category)}`} className="inline-flex min-h-8 items-center rounded-full border border-line bg-tint px-3 font-medium text-accent transition-colors duration-200 hover:border-primary">
-              {post.category}
-            </Link>
+            <span className="inline-flex min-h-8 items-center rounded-full border border-line bg-tint px-3 font-medium text-accent">{post.category}</span>
           )}
           {post.authorName && (
             <span className="inline-flex items-center gap-1.5">
