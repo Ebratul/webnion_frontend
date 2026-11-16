@@ -29,7 +29,7 @@ export const TEXT_GROUPS: { key: string; label: string; hint: string }[] = [
   { key: 'team', label: 'Team Page Section', hint: 'The heading above the team cards.' },
   { key: 'contactPage', label: 'Contact Page', hint: 'Everything on the contact page, with its address.' },
   { key: 'pricingPage', label: 'Pricing Page', hint: 'Headings and text on the Pricing page. Its lists are under Pricing Page in the Website menu.' },
-  { key: 'blog', label: 'Blog', hint: 'The blog pages and the Blog section on the homepage. The menu link’s name is under Menu & Footer.' },
+  { key: 'blog', label: 'Insights', hint: 'The Insights pages and the Insights section on the homepage. The menu link’s name is under Menu & Footer.' },
   { key: 'chat', label: 'Chat Assistant', hint: 'Buttons and messages in the chat window. Its greeting and suggestions are under AI Settings.' },
   { key: 'customPage', label: 'Custom Pages', hint: 'Labels on the pages written under Website → Pages, such as the date line.' },
   { key: 'error', label: 'Error Pages', hint: 'Shown when a page is missing or fails.' },

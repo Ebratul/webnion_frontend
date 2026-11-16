@@ -194,9 +194,9 @@ export const RESOURCES: Resource[] = [
   },
   {
     key: 'blog-posts',
-    label: 'Blog',
+    label: 'Insights',
     singular: 'Post',
-    description: 'Articles for the Blog pages. Drafts written in AI Studio land here for review. Only published posts appear on the website.',
+    description: 'Articles for the Insights pages. Drafts written in AI Studio land here for review. Only published posts appear on the website.',
     apiPath: '/blog-posts',
     listPath: '/blog-posts/all',
     group: 'Content',
@@ -215,7 +215,7 @@ export const RESOURCES: Resource[] = [
         fields: [
           { name: 'title', label: 'Title', type: 'localized', required: true },
           { name: 'slug', label: 'Page address', type: 'slug', from: 'title', required: true, hint: 'Used in the link: /insights/this-text' },
-          { name: 'excerpt', label: 'Short summary', type: 'localizedTextarea', hint: 'Shown on the blog list. One or two sentences.' },
+          { name: 'excerpt', label: 'Short summary', type: 'localizedTextarea', hint: 'Shown on the Insights list. One or two sentences.' },
           { name: 'cover', label: 'Cover picture', type: 'image', hint: 'Wide, at least 1200 × 675 px.' },
           { name: 'coverAlt', label: 'Cover picture description', type: 'localized', hint: 'For screen readers and search engines. Describe what the picture shows.' },
           { name: 'category', label: 'Category', type: 'localized', hint: 'One main subject, used to group posts on the Insights page, for example: E-commerce' },

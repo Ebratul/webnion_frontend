@@ -437,10 +437,10 @@ export const en = {
     inquiryInvalid: 'Please add a valid email and a few words about what you need.',
   },
   blog: {
-    crumb: 'Blog',
+    crumb: 'Insights',
     title: 'Insights & Guides',
     subtitle: 'Practical advice on websites, apps and growing your business online.',
-    sectionTitle: 'From Our Blog',
+    sectionTitle: 'Latest Insights',
     sectionSubtitle: 'Ideas and practical guides from the Webnion team.',
     viewAll: 'View All Posts',
     readMore: 'Read Article',
@@ -453,7 +453,7 @@ export const en = {
     showMore: 'See More',
     showing: 'Showing {shown} of {total} posts',
     related: 'Keep Reading',
-    back: 'Back To Blog',
+    back: 'Back To Insights',
     englishOnly: 'This article is available in English.',
   },
   customPage: {

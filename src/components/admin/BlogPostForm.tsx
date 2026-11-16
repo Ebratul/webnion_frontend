@@ -482,12 +482,12 @@ export const BlogPostForm = ({ row }: { row?: Row }) => {
                 Short summary
                 <Counter length={values.excerpt.en.length} limit={SUMMARY_MAX} />
               </label>
-              <BilingualInput id="field-excerpt" multiline value={values.excerpt} onChange={(next) => set('excerpt', next)} placeholder="One or two sentences shown on the blog list" limit={SUMMARY_MAX} />
+              <BilingualInput id="field-excerpt" multiline value={values.excerpt} onChange={(next) => set('excerpt', next)} placeholder="One or two sentences shown on the Insights list" limit={SUMMARY_MAX} />
               <FieldError message={errors.excerpt} />
             </div>
           </Panel>
 
-          <Panel icon={<ImagePlus className="size-4" />} title="Cover picture" description="Shown at the top of the post and on the blog cards.">
+          <Panel icon={<ImagePlus className="size-4" />} title="Cover picture" description="Shown at the top of the post and on the Insights cards.">
             <CoverField value={values.cover} onChange={(next) => set('cover', next)} />
             <div>
               <label htmlFor="field-coverAlt-en" className="mb-2 block text-sm font-medium">

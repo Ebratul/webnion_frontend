@@ -17,7 +17,7 @@ export default async function AiStudioPage() {
   const [user, status] = await Promise.all([getAdminUser(), adminFetch<StudioStatus>('/ai/studio/status')]);
   return (
     <>
-      <PageHeader title="AI Studio" description="Give a topic, check the outline, and get a full blog draft with pictures in English and Bangla. Drafts are saved under Blog for you to review and publish." />
+      <PageHeader title="AI Studio" description="Give a topic, check the outline, and get a full blog draft with pictures in English and Bangla. Drafts are saved under Insights for you to review and publish." />
       <AiStudio ready={status} maxPictures={status.maxPictures} isAdmin={user.role === 'ADMIN'} />
     </>
   );

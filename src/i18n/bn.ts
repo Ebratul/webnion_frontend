@@ -436,10 +436,10 @@ export const bn: Dictionary = {
     inquiryInvalid: 'একটি সঠিক ইমেইল আর আপনার প্রয়োজন নিয়ে কয়েকটি কথা লিখুন।',
   },
   blog: {
-    crumb: 'ব্লগ',
+    crumb: 'ইনসাইটস',
     title: 'ইনসাইট ও গাইড',
     subtitle: 'ওয়েবসাইট, অ্যাপ আর অনলাইনে ব্যবসা বাড়ানো নিয়ে কাজের পরামর্শ।',
-    sectionTitle: 'আমাদের ব্লগ থেকে',
+    sectionTitle: 'সর্বশেষ ইনসাইটস',
     sectionSubtitle: 'Webnion টিমের আইডিয়া ও প্র্যাকটিক্যাল গাইড।',
     viewAll: 'সব পোস্ট দেখুন',
     readMore: 'পুরো লেখা পড়ুন',
@@ -452,7 +452,7 @@ export const bn: Dictionary = {
     showMore: 'আরও দেখুন',
     showing: '{total}টি পোস্টের মধ্যে {shown}টি দেখানো হচ্ছে',
     related: 'আরও পড়ুন',
-    back: 'ব্লগে ফিরে যান',
+    back: 'ইনসাইটসে ফিরে যান',
     englishOnly: 'এই লেখাটি ইংরেজিতে আছে।',
   },
   customPage: {

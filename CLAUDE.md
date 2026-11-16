@@ -59,7 +59,8 @@ src/lib                 API client, types, formatters and contact details
   `ThemeToggle` restores it in a layout effect.
 - Insights (the blog): `/[locale]/insights` (topic chips, `?tag=` in the address) and `/[locale]/insights/[slug]` with
   BlogPosting JSON-LD, from `getBlogPosts` and `getBlogPost`. `/blog` addresses redirect there (`next.config.mjs`), and saved
-  menus holding `/blog` are shown and saved as `/insights` (`currentPath` in `lib/navigation.ts`). Posts have one category
+  menus holding `/blog` are shown and saved as `/insights`, and a link still named "Blog" / "ব্লগ" as "Insights" / "ইনসাইটস"
+  (`currentPath` and `RENAMED` in `lib/navigation.ts`); names the admin chose are kept. Posts have one category
   `{ en, bn }`, set in `BlogPostForm` and AI Studio and shown on the article. The homepage section (key `blog`) shows the three newest posts.
 - Chat assistant (`components/chat`): `PageShell` shows `ChatWidget` when `getAiPublicConfig` says so. It calls the API's
   `/ai/chat` directly and reads Server-Sent Events. Answers are rendered by `ChatMarkdown` as React elements, never HTML,

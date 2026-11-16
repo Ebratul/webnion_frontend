@@ -109,11 +109,30 @@ export const isExternal = (href: string) => /^(https?:|mailto:|tel:)/.test(href)
 const MOVED = [{ from: /^\/blog(?=[/?#]|$)/, to: '/insights' }];
 export const currentPath = (href: string) => MOVED.reduce((path, move) => path.replace(move.from, move.to), href);
 
-// Saved menus with old addresses show and save the new ones
+// The blog is called Insights. A saved link to it that still has the old default name gets the new one; a name the admin
+// chose themselves, such as "Articles", is kept.
+const RENAMED: { path: RegExp; from: LocalizedValue; to: LocalizedValue }[] = [
+  { path: /^\/insights(?=[/?#]|$)/, from: { en: 'blog', bn: 'ব্লগ' }, to: { en: 'Insights', bn: 'ইনসাইটস' } },
+];
+const currentLabel = (label: LocalizedValue, href: string): LocalizedValue => {
+  const rename = RENAMED.find((item) => item.path.test(href));
+  if (!rename) return label;
+  return {
+    en: label.en.trim().toLowerCase() === rename.from.en ? rename.to.en : label.en,
+    bn: label.bn.trim() === rename.from.bn || label.bn.trim().toLowerCase() === rename.from.en ? rename.to.bn : label.bn,
+  };
+};
+
+// Saved menus with old addresses and names show and save the new ones
 export const withCurrentPaths = (navigation: NavigationSettings): NavigationSettings => {
   const lists = ['header', 'footerQuick', 'footerCompany', 'footerServices'] as const;
   const next = { ...navigation, headerButton: { href: currentPath(navigation.headerButton.href) } };
-  for (const key of lists) next[key] = navigation[key]?.map((link) => ({ ...link, href: currentPath(link.href) })) as NavLink[];
+  for (const key of lists) {
+    next[key] = navigation[key]?.map((link) => {
+      const href = currentPath(link.href);
+      return { label: currentLabel(link.label, href), href };
+    }) as NavLink[];
+  }
   return next;
 };
 
