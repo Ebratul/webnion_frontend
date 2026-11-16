@@ -4,7 +4,8 @@ import { ChevronDown, RotateCcw, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
-import { TEXT_GROUPS, textLabel } from '@/lib/admin/textGroups';
+import { RICH_TEXT, TEXT_GROUPS, textLabel } from '@/lib/admin/textGroups';
+import { RichText } from '../ui/RichText';
 import type { FlatText, TextOverrides } from '@/lib/siteText';
 import { inputClass } from './fields';
 import { cardClass, SaveBar } from './ui';
@@ -101,7 +102,8 @@ export const TextEditor = ({ defaults, saved, initialGroup, initialQuery }: Text
         {LANGUAGES.map(({ code, label }) => {
           const id = `${code}-${path}`;
           const value = values[code][path] ?? '';
-          const long = String(defaults[code][path]).length > 70;
+          const rich = RICH_TEXT.test(path);
+          const long = rich || String(defaults[code][path]).length > 70;
           return (
             <div key={code}>
               <div className="mb-1.5 flex min-h-6 items-center justify-between gap-2">
@@ -114,9 +116,23 @@ export const TextEditor = ({ defaults, saved, initialGroup, initialQuery }: Text
                 )}
               </div>
               {long ? (
-                <textarea id={id} lang={code} rows={Math.min(Math.ceil(value.length / 55) + 1, 7)} value={value} onChange={(event) => setValue(code, path, event.target.value)} className={inputClass} />
+                <textarea id={id} lang={code} rows={Math.min(Math.ceil(value.length / 55) + 1, 7)} value={value} onChange={(event) => setValue(code, path, event.target.value)} aria-describedby={rich ? `${id}-help` : undefined} className={`${inputClass} ${rich && code === 'en' ? 'font-mono text-[0.8125rem]' : ''}`} />
               ) : (
                 <input id={id} lang={code} value={value} onChange={(event) => setValue(code, path, event.target.value)} className={inputClass} />
+              )}
+              {rich && (
+                <div id={`${id}-help`} className="mt-2 space-y-2">
+                  <p className="text-[0.7rem] leading-relaxed text-muted">
+                    Formatting: <code className="text-accent">&lt;br&gt;</code> or Enter for a new line, <code className="text-accent">&lt;b&gt;bold&lt;/b&gt;</code>, <code className="text-accent">&lt;i&gt;italic&lt;/i&gt;</code>,{' '}
+                    <code className="text-accent">&lt;u&gt;underline&lt;/u&gt;</code>, <code className="text-accent">&lt;small&gt;</code> and <code className="text-accent">&lt;span style=&quot;color:#8224E3&quot;&gt;colour&lt;/span&gt;</code>. Other HTML is ignored.
+                  </p>
+                  {/[<\n]/.test(value) && (
+                    <div lang={code} className="rounded-lg border border-dashed border-line bg-white/[0.03] px-3 py-2 text-sm leading-relaxed text-fg/80">
+                      <span className="mb-1 block text-[0.65rem] font-semibold uppercase tracking-wider text-muted">Preview</span>
+                      <RichText text={value} />
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           );

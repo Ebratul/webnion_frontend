@@ -35,6 +35,9 @@ export const TEXT_GROUPS: { key: string; label: string; hint: string }[] = [
   { key: 'error', label: 'Error Pages', hint: 'Shown when a page is missing or fails.' },
 ];
 
+// Text that understands a few HTML tags (see components/ui/RichText.tsx): Website Text shows a hint and a preview for it
+export const RICH_TEXT = /^hero\.subtitleLines\.\d+$/;
+
 const words = (key: string) => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase());
 
 // Text that is edited on another screen, so it is left out here: menu links and offices under Menu & Footer, budget

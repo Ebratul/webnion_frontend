@@ -3,6 +3,7 @@ import type { Dictionary } from '@/i18n';
 import { SECTION_IDS } from '@/lib/site';
 import { PrimaryLink } from '../ui/Button';
 import { HeroMedia } from './HeroMedia';
+import { RichText } from '../ui/RichText';
 
 // Entrance order in milliseconds: eyebrow, then each heading line, the text and the button.
 const EYEBROW_AT = 150;
@@ -36,7 +37,8 @@ export const Hero = ({ t, background }: { t: Dictionary['hero']; background: str
         <p style={delay(subtitleAt)} className="hero-fade hero-subtitle mt-8 max-w-xl leading-[1.625] text-fg/70 sm:max-w-none">
           {t.subtitleLines.map((line, index) => (
             <span key={line} style={delay(subtitleAt + index * LINE_STEP)} className="hero-subline">
-              {line}{' '}
+              {/* Admins may format it under Website Text, for example <br> for a new line */}
+              <RichText text={line} />{' '}
             </span>
           ))}
         </p>

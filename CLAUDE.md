@@ -77,6 +77,10 @@ src/lib                 API client, types, formatters and contact details
 - Email & Storage (`/admin/email-storage`, admins only, `EmailStorageForm`): the SMTP server and Cloudinary, saved through
   the API's `/integrations` after it checks them. Passwords are typed but never shown back. Contact & Links links here when
   no email server is set up.
+- Rich text: the hero description (`RICH_TEXT` in `lib/admin/textGroups.ts`) is rendered by `components/ui/RichText.tsx`, which
+  turns `<br>`/Enter, `<b>`, `<i>`, `<u>`, `<small>` and `<span style="color:#hex">` into React elements and drops any other
+  HTML. Website Text shows a hint and a live preview for these fields. Add a path to `RICH_TEXT` and render it with
+  `RichText` to allow the same elsewhere.
 - The inquiry form lives in a dialog (`InquiryDialog`). Links that preselect a service use `ServiceLink`, which opens it.
 
 ## Git
