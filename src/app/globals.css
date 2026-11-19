@@ -851,23 +851,33 @@ u .line-word {
 
 /* Phone menu: a panel slides in from the right over a dimmed page, and its links follow one after another. While closed it
    stays in place off screen, hidden, so it can slide out again; visibility waits for the slide to finish. Tailwind 4's
-   translate-x-* set the translate property, not transform, so that is what moves. */
+   translate-x-* set the translate property, not transform, so that is what moves.
+   Kept light for phones: the panel has its own GPU layer from the start (will-change), so the first frame does not wait
+   for it to be painted; nothing in it or behind it uses a blur filter, which phones recompute on every frame; and the
+   dimmed page only changes opacity. */
 .menu-drawer {
+  will-change: translate;
+  contain: layout style;
   transition:
-    translate 420ms cubic-bezier(0.32, 0.72, 0, 1),
-    visibility 0s linear 420ms;
+    translate 400ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s linear 400ms;
 }
 
 .menu-drawer[data-open] {
   transition:
-    translate 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 480ms cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s;
+}
+
+.menu-backdrop {
+  will-change: opacity;
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .menu-drawer[data-open] .menu-item {
-    animation: menu-item-in 560ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: calc(140ms + var(--item, 0) * 45ms);
+    animation: menu-item-in 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(120ms + var(--item, 0) * 40ms);
   }
 }
 
@@ -882,7 +892,7 @@ u .line-word {
 @keyframes menu-item-in {
   from {
     opacity: 0;
-    transform: translateX(28px);
+    transform: translate3d(18px, 0, 0);
   }
 }
 

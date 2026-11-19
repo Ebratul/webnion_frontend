@@ -22,8 +22,9 @@ Section backgrounds follow the client's reference images, and the site opens in 
 
 Fixed to the top of the screen, with a spacer holding its place in the page. Keep it `fixed`, not `sticky`: the owner saw the sticky header slip up and get cut off while scrolling.
 
-Below 1280px the menu button opens a panel that slides in from the right (`menu-drawer` in globals.css) over a dimmed,
-slightly blurred page. It has a rounded inner edge and a soft glow of the brand colour behind its top corner. Logo and a
+Below 1280px the menu button opens a panel that slides in from the right (`menu-drawer` in globals.css) over a dimmed
+page. It has a rounded inner edge and a soft glow of the brand colour behind its top corner, drawn as a gradient.
+No blur filters in or behind the panel: phones recompute them on every frame, which made the slide stutter. Logo and a
 round close button on top, then a small "Menu" label and the links in large type, each numbered (01, 02…, Bangla digits in
 Bangla) with a hairline between them and a small arrow; the current page is purple with a dot instead of the arrow. At the
 foot, kept within the thumb's reach: "Get in touch" with the email, phone and up to three social icons, then the meeting

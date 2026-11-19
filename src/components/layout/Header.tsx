@@ -3,7 +3,7 @@
 import { ArrowUpRight, Mail, Menu, Phone, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n';
 import type { BrandSettings } from '@/lib/site';
@@ -26,6 +26,42 @@ interface HeaderProps {
   contact: { email: string; phone: string; phoneLabel: string };
   socials: { network: SocialNetwork; url: string }[];
 }
+
+// The menu's links. Memoised, so pressing the menu button re-renders only the panel's frame, not every link, and the
+// slide starts on the next frame.
+const DrawerLinks = memo(function DrawerLinks({ links, pathname, locale, onNavigate }: { links: ResolvedLink[]; pathname: string; locale: Locale; onNavigate: () => void }) {
+  const number = new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US', { minimumIntegerDigits: 2 });
+  return (
+    <ul>
+      {links.map((link, index) => {
+        const current = pathname === link.href;
+        return (
+          <li key={`${link.href}-${link.label}`} className="menu-item border-b border-line/70" style={{ '--item': index + 1 } as CSSProperties}>
+            <Link
+              href={link.href}
+              {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              onClick={onNavigate}
+              aria-current={current ? 'page' : undefined}
+              className={`group/item flex min-h-14 items-center gap-4 py-2 text-xl font-medium transition-colors duration-200 [&:lang(en)]:tracking-[-0.02em] ${
+                current ? 'text-primary dark:text-accent' : 'text-fg hover:text-primary dark:hover:text-accent'
+              }`}
+            >
+              <span aria-hidden className={`w-6 shrink-0 text-xs font-medium tabular-nums ${current ? 'text-primary dark:text-accent' : 'text-muted'}`}>
+                {number.format(index + 1)}
+              </span>
+              <span className="min-w-0 flex-1 transition-transform duration-300 group-hover/item:translate-x-1"><RichText text={link.label} /></span>
+              {current ? (
+                <span aria-hidden className="size-2 rounded-full bg-primary shadow-[0_0_0_4px_color-mix(in_srgb,var(--primary)_22%,transparent)]" />
+              ) : (
+                <ArrowUpRight aria-hidden className="size-[1.125rem] text-muted transition-[translate,color] duration-300 group-hover/item:-translate-y-0.5 group-hover/item:translate-x-0.5 group-hover/item:text-primary dark:group-hover/item:text-accent" />
+              )}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+});
 
 export const Header = ({ locale, nav, a11y, brand, links, button, contact, socials }: HeaderProps) => {
   const [open, setOpen] = useState(false);
@@ -55,10 +91,13 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
     wasOpen.current = true;
     const root = document.documentElement;
     const before = root.style.overflow;
-    root.style.overflow = 'hidden';
     const panel = drawer.current;
-    // After the slide has started, so the browser does not jump to the link
-    const focusTimer = window.setTimeout(() => panel?.querySelector<HTMLElement>('nav a')?.focus({ preventScroll: true }), 60);
+    // Locking the page and moving focus both make the browser do work, so they wait until the panel has slid in and the
+    // slide gets every frame. Until then the dimmed page does not take scroll gestures (touch-none).
+    const settleTimer = window.setTimeout(() => {
+      root.style.overflow = 'hidden';
+      panel?.querySelector<HTMLElement>('nav a')?.focus({ preventScroll: true });
+    }, 420);
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -80,11 +119,13 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      window.clearTimeout(focusTimer);
+      window.clearTimeout(settleTimer);
       root.style.overflow = before;
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
+
+  const close = useCallback(() => setOpen(false), []);
 
   // A page change closes the menu, including one made with the browser's back button
   useEffect(() => setOpen(false), [pathname]);
@@ -136,14 +177,14 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
 
     </header>
 
-    {/* Phones and tablets: the menu slides in from the right over a dimmed, blurred page. It stays in the page while
+    {/* Phones and tablets: the menu slides in from the right over a dimmed page. It stays in the page while
         closed, hidden and out of the tab order, so it can slide out again instead of vanishing. Numbered links in large
         type, then the ways to get in touch and the main button, kept at the foot so the thumb finds them. */}
     <div className="xl:hidden">
       <div
         aria-hidden
         onClick={() => setOpen(false)}
-        className={`menu-backdrop fixed inset-0 z-50 bg-black/55 backdrop-blur-[3px] transition-opacity duration-300 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        className={`menu-backdrop fixed inset-0 z-50 touch-none bg-black/60 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       />
       <div
         ref={drawer}
@@ -153,12 +194,13 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
         aria-label={plainText(a11y.primaryNav)}
         inert={!open}
         data-open={open ? '' : undefined}
-        className={`menu-drawer fixed inset-y-0 right-0 z-50 flex w-[min(23rem,88vw)] flex-col overflow-hidden rounded-l-[1.75rem] border-l border-line bg-bg shadow-[-24px_0_60px_-20px_rgb(0_0_0/0.5)] dark:bg-[#0b0b10] ${
+        className={`menu-drawer fixed inset-y-0 right-0 z-50 flex w-[min(23rem,88vw)] flex-col rounded-l-[1.75rem] border-l border-line bg-bg shadow-[-24px_0_60px_-20px_rgb(0_0_0/0.5)] dark:bg-[#0b0b10] ${
           open ? 'translate-x-0 visible' : 'invisible translate-x-full'
         }`}
       >
-        {/* A soft glow of the brand colour behind the top corner */}
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 size-72 rounded-full bg-primary/25 blur-3xl dark:bg-primary/30" />
+        {/* A soft glow of the brand colour behind the top corner, drawn as a gradient: a blur filter would be repainted on
+            every frame of the slide */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(18rem_15rem_at_100%_0%,color-mix(in_srgb,var(--primary)_24%,transparent),transparent_70%)]" />
 
         <div className="relative flex h-[4.5rem] shrink-0 items-center justify-between gap-3 px-5">
           <Logo locale={locale} brand={brand} />
@@ -177,34 +219,7 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
             <RichText text={nav.menu} />
             <span aria-hidden className="h-px flex-1 bg-line" />
           </p>
-          <ul>
-            {links.map((link, index) => {
-              const current = pathname === link.href;
-              return (
-                <li key={`${link.href}-${link.label}`} className="menu-item border-b border-line/70" style={{ '--item': index + 1 } as CSSProperties}>
-                  <Link
-                    href={link.href}
-                    {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    onClick={() => setOpen(false)}
-                    aria-current={current ? 'page' : undefined}
-                    className={`group/item flex min-h-14 items-center gap-4 py-2 text-xl font-medium transition-colors duration-200 [&:lang(en)]:tracking-[-0.02em] ${
-                      current ? 'text-primary dark:text-accent' : 'text-fg hover:text-primary dark:hover:text-accent'
-                    }`}
-                  >
-                    <span aria-hidden className={`w-6 shrink-0 text-xs font-medium tabular-nums ${current ? 'text-primary dark:text-accent' : 'text-muted'}`}>
-                      {new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US', { minimumIntegerDigits: 2 }).format(index + 1)}
-                    </span>
-                    <span className="min-w-0 flex-1 transition-transform duration-300 group-hover/item:translate-x-1"><RichText text={link.label} /></span>
-                    {current ? (
-                      <span aria-hidden className="size-2 rounded-full bg-primary shadow-[0_0_0_4px_color-mix(in_srgb,var(--primary)_22%,transparent)]" />
-                    ) : (
-                      <ArrowUpRight aria-hidden className="size-[1.125rem] text-muted transition-[translate,color] duration-300 group-hover/item:-translate-y-0.5 group-hover/item:translate-x-0.5 group-hover/item:text-primary dark:group-hover/item:text-accent" />
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <DrawerLinks links={links} pathname={pathname} locale={locale} onNavigate={close} />
         </nav>
 
         <div className="menu-item relative shrink-0 border-t border-line bg-fg/[0.02] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5" style={{ '--item': links.length + 1 } as CSSProperties}>
