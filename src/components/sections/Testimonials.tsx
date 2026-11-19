@@ -6,6 +6,7 @@ import type { Testimonial } from '@/lib/types';
 import { SectionHeading } from '../ui/SectionHeading';
 import { RatingSummary } from './RatingSummary';
 import { TestimonialGrid } from './TestimonialGrid';
+import { RichText } from '../ui/RichText';
 
 interface TestimonialsProps {
   locale: Locale;
@@ -31,7 +32,7 @@ export const Testimonials = ({ locale, t, a11y, testimonials }: TestimonialsProp
         <div className="mt-10 text-center">
           <Link href={`/${locale}/reviews`} className="group/all inline-flex min-h-11 items-center gap-2 px-2 text-[0.9375rem] font-semibold transition-colors duration-300 hover:text-accent">
             <span className="relative">
-              {t.seeAll}
+              <RichText text={t.seeAll} />
               <span aria-hidden className="absolute inset-x-0 -bottom-1 h-px origin-left scale-x-0 bg-current transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/all:scale-x-100 group-focus-visible/all:scale-x-100" />
             </span>
             <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover/all:translate-x-1" />

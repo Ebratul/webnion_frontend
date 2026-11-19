@@ -5,6 +5,7 @@ import { Suspense, useEffect, useRef, type MouseEvent, type ReactNode } from 're
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n';
 import { InquiryForm } from './InquiryForm';
+import { RichText, plainText } from '../ui/RichText';
 
 const OPEN_EVENT = 'webnion:open-inquiry';
 
@@ -55,17 +56,17 @@ export const InquiryDialog = ({ locale, t, closeLabel, options }: InquiryDialogP
     >
       <div className="max-h-[calc(90svh/var(--page-zoom))] overflow-y-auto overscroll-contain p-6 sm:p-10">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="inquiry-form-title" className="text-2xl font-semibold">{t.formTitle}</h2>
+          <h2 id="inquiry-form-title" className="text-2xl font-semibold"><RichText text={t.formTitle} /></h2>
           <button
             type="button"
             onClick={() => dialog.current?.close()}
-            aria-label={closeLabel}
+            aria-label={plainText(closeLabel)}
             className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-white transition-colors duration-200 hover:bg-primary-hover"
           >
             <X aria-hidden className="size-5" />
           </button>
         </div>
-        <p className="mb-7 mt-2 text-sm text-muted">{t.formSubtitle}</p>
+        <p className="mb-7 mt-2 text-sm text-muted"><RichText text={t.formSubtitle} /></p>
         <Suspense>
           <InquiryForm locale={locale} t={t} options={options} />
         </Suspense>

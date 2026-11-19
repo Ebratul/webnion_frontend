@@ -8,6 +8,7 @@ import { useOffscreen } from '@/lib/useOffscreen';
 import type { Dictionary } from '@/i18n';
 import type { Project } from '@/lib/types';
 import { ProjectCard } from '../ui/ProjectCard';
+import { RichText, plainText } from '../ui/RichText';
 
 // One card every two seconds, sliding for part of that time so each card rests before the next move
 const AUTOPLAY_MS = 2000;
@@ -205,7 +206,7 @@ export const ProjectCarousel = ({ locale, projects, viewLabel, exploreLabel, a11
           href={`/${locale}/project`}
           className="group inline-flex min-h-11 items-center gap-3 text-[0.9375rem] font-medium text-white transition-colors duration-200 hover:text-accent"
         >
-          {exploreLabel}
+          <RichText text={exploreLabel} />
           <span aria-hidden className="grid size-9 place-items-center rounded-full border border-white/20 transition-[background-color,border-color,transform] duration-300 group-hover:translate-x-1 group-hover:border-primary group-hover:bg-primary group-hover:text-white motion-reduce:group-hover:translate-x-0">
             <ArrowRight className="size-4" />
           </span>
@@ -215,7 +216,7 @@ export const ProjectCarousel = ({ locale, projects, viewLabel, exploreLabel, a11
             type="button"
             onClick={() => move(-1)}
             disabled={!loops && position === 0}
-            aria-label={a11y.previous}
+            aria-label={plainText(a11y.previous)}
             className="grid size-11 place-items-center rounded-full bg-primary text-white transition-colors duration-200 hover:bg-primary-hover disabled:opacity-40"
           >
             <ChevronLeft aria-hidden className="size-5" />
@@ -224,7 +225,7 @@ export const ProjectCarousel = ({ locale, projects, viewLabel, exploreLabel, a11
             type="button"
             onClick={() => move(1)}
             disabled={!loops && position >= maxPosition}
-            aria-label={a11y.next}
+            aria-label={plainText(a11y.next)}
             className="grid size-11 place-items-center rounded-full bg-primary text-white transition-colors duration-200 hover:bg-primary-hover disabled:opacity-40"
           >
             <ChevronRight aria-hidden className="size-5" />

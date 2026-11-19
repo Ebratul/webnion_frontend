@@ -4,13 +4,14 @@ import { ChevronDown, RotateCcw, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
-import { RICH_TEXT, TEXT_GROUPS, textLabel } from '@/lib/admin/textGroups';
+import { PLAIN_TEXT, RICH_TEXT, TEXT_GROUPS, textLabel } from '@/lib/admin/textGroups';
 import { RichText } from '../ui/RichText';
 import type { FlatText, TextOverrides } from '@/lib/siteText';
 import { inputClass } from './fields';
 import { cardClass, SaveBar } from './ui';
 
 type Language = 'en' | 'bn';
+const FORMAT_HELP_ID = 'text-format-help';
 const LANGUAGES: { code: Language; label: string }[] = [
   { code: 'en', label: 'English' },
   { code: 'bn', label: 'বাংলা' },
@@ -102,8 +103,10 @@ export const TextEditor = ({ defaults, saved, initialGroup, initialQuery }: Text
         {LANGUAGES.map(({ code, label }) => {
           const id = `${code}-${path}`;
           const value = values[code][path] ?? '';
-          const rich = RICH_TEXT.test(path);
-          const long = rich || String(defaults[code][path]).length > 70;
+          const rich = !PLAIN_TEXT.test(path);
+          const roomy = RICH_TEXT.test(path);
+          const long = roomy || String(defaults[code][path]).length > 70;
+          const formatted = rich && /[<\n]/.test(value);
           return (
             <div key={code}>
               <div className="mb-1.5 flex min-h-6 items-center justify-between gap-2">
@@ -116,22 +119,15 @@ export const TextEditor = ({ defaults, saved, initialGroup, initialQuery }: Text
                 )}
               </div>
               {long ? (
-                <textarea id={id} lang={code} rows={Math.min(Math.ceil(value.length / 55) + 1, 7)} value={value} onChange={(event) => setValue(code, path, event.target.value)} aria-describedby={rich ? `${id}-help` : undefined} className={`${inputClass} ${rich && code === 'en' ? 'font-mono text-[0.8125rem]' : ''}`} />
+                <textarea id={id} lang={code} rows={Math.min(Math.ceil(value.length / 55) + 1, 7)} value={value} onChange={(event) => setValue(code, path, event.target.value)} aria-describedby={rich ? FORMAT_HELP_ID : undefined} className={inputClass} />
               ) : (
-                <input id={id} lang={code} value={value} onChange={(event) => setValue(code, path, event.target.value)} className={inputClass} />
+                <input id={id} lang={code} value={value} onChange={(event) => setValue(code, path, event.target.value)} aria-describedby={rich ? FORMAT_HELP_ID : undefined} className={inputClass} />
               )}
-              {rich && (
-                <div id={`${id}-help`} className="mt-2 space-y-2">
-                  <p className="text-[0.7rem] leading-relaxed text-muted">
-                    Formatting: <code className="text-accent">&lt;br&gt;</code> or Enter for a new line, <code className="text-accent">&lt;b&gt;bold&lt;/b&gt;</code>, <code className="text-accent">&lt;i&gt;italic&lt;/i&gt;</code>,{' '}
-                    <code className="text-accent">&lt;u&gt;underline&lt;/u&gt;</code>, <code className="text-accent">&lt;small&gt;</code> and <code className="text-accent">&lt;span style=&quot;color:#8224E3&quot;&gt;colour&lt;/span&gt;</code>. Other HTML is ignored.
-                  </p>
-                  {/[<\n]/.test(value) && (
-                    <div lang={code} className="rounded-lg border border-dashed border-line bg-white/[0.03] px-3 py-2 text-sm leading-relaxed text-fg/80">
-                      <span className="mb-1 block text-[0.65rem] font-semibold uppercase tracking-wider text-muted">Preview</span>
-                      <RichText text={value} />
-                    </div>
-                  )}
+              {!rich && <p className="mt-1.5 text-[0.7rem] text-muted">Plain text: formatting is removed here.</p>}
+              {formatted && (
+                <div lang={code} className="mt-2 rounded-lg border border-dashed border-line bg-white/[0.03] px-3 py-2 text-sm leading-relaxed text-fg/80">
+                  <span className="mb-1 block text-[0.65rem] font-semibold uppercase tracking-wider text-muted">Preview</span>
+                  <RichText text={value} />
                 </div>
               )}
             </div>
@@ -146,6 +142,15 @@ export const TextEditor = ({ defaults, saved, initialGroup, initialQuery }: Text
       <div className="relative mb-5 sm:max-w-sm">
         <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search any text on the website" aria-label="Search website text" className={`${inputClass} pl-10`} />
+      </div>
+
+      <div id={FORMAT_HELP_ID} className={`mb-5 px-5 py-4 text-xs leading-relaxed text-muted sm:px-7 ${cardClass}`}>
+        <p className="mb-2 text-sm font-semibold text-fg">Formatting</p>
+        Any text can use <code className="text-accent">&lt;br&gt;</code> (or Enter in a large box) for a new line,{' '}
+        <code className="text-accent">&lt;b&gt;bold&lt;/b&gt;</code>, <code className="text-accent">&lt;i&gt;italic&lt;/i&gt;</code>,{' '}
+        <code className="text-accent">&lt;u&gt;underline&lt;/u&gt;</code>, <code className="text-accent">&lt;small&gt;smaller&lt;/small&gt;</code> and{' '}
+        <code className="text-accent">&lt;span style=&quot;color:#8224E3&quot;&gt;a colour&lt;/span&gt;</code>. A preview shows under the box. Other tags
+        are shown exactly as typed.
       </div>
 
       <div className="space-y-3">

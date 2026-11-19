@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n/config';
 import type { Service } from '@/lib/types';
 import { imageCardBodyClass, imageCardClass } from './imageCard';
 import { ServiceLink } from './ServiceLink';
+import { RichText } from './RichText';
 
 interface ServiceCardProps {
   locale: Locale;
@@ -23,11 +24,11 @@ export const ServiceCard = ({ locale, service, cta, heading: Heading }: ServiceC
       </Link>
       <div className={imageCardBodyClass}>
         <Heading className="text-lg font-medium">
-          <Link href={href} className="transition-colors duration-200 hover:text-accent">{service.title}</Link>
+          <Link href={href} className="transition-colors duration-200 hover:text-accent"><RichText text={service.title} /></Link>
         </Heading>
-        <p className="mt-2 line-clamp-3 flex-1 text-sm text-muted">{service.description}</p>
+        <p className="mt-2 line-clamp-3 flex-1 text-sm text-muted"><RichText text={service.description} /></p>
         <ServiceLink slug={service.slug} className="group/link mt-5 flex min-h-11 w-full items-center justify-between gap-3 rounded-full bg-primary py-1 pl-5 pr-1 text-left text-sm font-medium text-white transition-colors duration-200 hover:bg-primary-hover">
-          {cta}
+          <RichText text={cta} />
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-white">
             <ArrowUpRight aria-hidden className="size-4 transition-transform duration-200 group-hover/link:translate-x-px group-hover/link:-translate-y-px" strokeWidth={2.5} />
           </span>

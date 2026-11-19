@@ -401,12 +401,6 @@
   display: block;
 }
 
-@media (min-width: 40rem) {
-  .hero-subline {
-    display: block;
-  }
-}
-
 /* Entrance animations set only their starting frame and fill backwards: once they end, the element is back to its
    normal style and the browser frees the GPU layer it used. Filling "both" kept every animated word on its own layer,
    which phones felt as heavy scrolling. */
@@ -423,18 +417,6 @@
 
   .planet-rise {
     animation: hero-planet-rise 1800ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-
-  /* Below this width the paragraph wraps freely, so it fades in as one block rather than line by line. */
-  @media (min-width: 40rem) {
-    .hero-subline {
-      animation: hero-fade-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-      animation-delay: var(--delay);
-    }
-
-    .hero-subtitle {
-      animation: none;
-    }
   }
 }
 
@@ -462,6 +444,18 @@
 /* Section text rises line by line. LineReveal sets data-reveal and each element's --line index. */
 .line-word {
   display: inline-block;
+}
+
+/* Admin formatting (RichText): an underline does not reach inside the inline-block words above, so they draw their own */
+u {
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 0.06em;
+}
+
+u .line-word {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 0.06em;
 }
 
 @media (prefers-reduced-motion: no-preference) {

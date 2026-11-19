@@ -3,6 +3,7 @@ import type { Dictionary } from '@/i18n';
 import { SECTION_IDS } from '@/lib/site';
 import { PrimaryLink } from '../ui/Button';
 import { SectionHeading } from '../ui/SectionHeading';
+import { RichText } from '../ui/RichText';
 
 const STEP_ICONS = [CalendarCheck, PencilRuler, Rocket];
 
@@ -18,7 +19,7 @@ export const Process = ({ t }: { t: Dictionary['process'] }) => (
     <div className="container-page">
       <SectionHeading id="process-title" eyebrow={t.eyebrow} title={t.title} subtitle={t.subtitle} />
       <div className="reveal mt-7 flex justify-center">
-        <PrimaryLink href={`#${SECTION_IDS.contact}`}>{t.cta}</PrimaryLink>
+        <PrimaryLink href={`#${SECTION_IDS.contact}`}><RichText text={t.cta} /></PrimaryLink>
       </div>
 
       {/* Desktop: the steps sit around one continuous curved line */}
@@ -47,8 +48,8 @@ export const Process = ({ t }: { t: Dictionary['process'] }) => (
                   <span aria-hidden className="absolute -top-7 right-2 select-none text-7xl font-semibold leading-none text-fg/[0.08]">
                     {index + 1}
                   </span>
-                  <h3 className="relative text-lg font-medium">{step.title}</h3>
-                  <p className="relative mt-2 text-sm text-muted">{step.description}</p>
+                  <h3 className="relative text-lg font-medium"><RichText text={step.title} /></h3>
+                  <p className="relative mt-2 text-sm text-muted"><RichText text={step.description} /></p>
                 </div>
               </li>
             );
@@ -67,8 +68,8 @@ export const Process = ({ t }: { t: Dictionary['process'] }) => (
                 <Icon className="size-5" />
               </span>
               <div className="pt-1">
-                <h3 className="text-lg font-semibold">{step.title}</h3>
-                <p className="mt-1.5 text-sm text-muted">{step.description}</p>
+                <h3 className="text-lg font-semibold"><RichText text={step.title} /></h3>
+                <p className="mt-1.5 text-sm text-muted"><RichText text={step.description} /></p>
               </div>
             </li>
           );

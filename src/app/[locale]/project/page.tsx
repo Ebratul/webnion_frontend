@@ -10,6 +10,7 @@ import { isLocale } from '@/i18n/config';
 import { getHomeData } from '@/lib/api';
 import { isProjectType, PROJECT_TYPES, projectType } from '@/lib/projectTypes';
 import { getSiteDictionary } from '@/lib/siteSettings';
+import { RichText, plainText } from '@/components/ui/RichText';
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -24,10 +25,10 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   const t = (await getSiteDictionary(locale)).projectPage;
 
   return {
-    title: t.metaTitle,
-    description: t.subtitle,
+    title: plainText(t.metaTitle),
+    description: plainText(t.subtitle),
     alternates: { canonical: `/${locale}/project`, languages: { en: '/en/project', bn: '/bn/project', 'x-default': '/en/project' } },
-    openGraph: { title: t.metaTitle, description: t.subtitle, url: `/${locale}/project`, siteName: 'Webnion', type: 'website' },
+    openGraph: { title: plainText(t.metaTitle), description: plainText(t.subtitle), url: `/${locale}/project`, siteName: 'Webnion', type: 'website' },
   };
 };
 
@@ -61,12 +62,12 @@ export default async function ProjectsPage({ params, searchParams }: PageProps) 
         )}
 
         {all.length === 0 ? (
-          <p className="py-16 text-center text-muted">{t.empty}</p>
+          <p className="py-16 text-center text-muted"><RichText text={t.empty} /></p>
         ) : projects.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-muted">{t.emptyType.replace('{type}', active ? t.types[active] : '')}</p>
+            <p className="text-muted"><RichText text={t.emptyType.replace('{type}', active ? t.types[active] : '')} /></p>
             <Link href={basePath} scroll={false} className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline dark:text-accent">
-              {t.seeAll}
+              <RichText text={t.seeAll} />
             </Link>
           </div>
         ) : (

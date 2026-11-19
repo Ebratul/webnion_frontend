@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { LineReveal } from './LineReveal';
 import { LineText } from './LineText';
+import { RichText } from './RichText';
 
 export const Eyebrow = ({ children }: { children: ReactNode }) => (
   <p className="inline-flex items-center gap-2 rounded-full border border-line bg-tint px-3.5 py-1 text-xs font-medium text-accent">
@@ -20,7 +21,7 @@ export const SectionHeading = ({ eyebrow, title, subtitle, id }: SectionHeadingP
   <LineReveal className="mx-auto max-w-3xl text-center">
     {eyebrow && (
       <div data-line-item>
-        <Eyebrow>{eyebrow}</Eyebrow>
+        <Eyebrow><RichText text={eyebrow} /></Eyebrow>
       </div>
     )}
     <h2 id={id} className="text-3xl font-medium sm:text-4xl lg:text-[2.75rem] [&:not(:first-child)]:mt-5">

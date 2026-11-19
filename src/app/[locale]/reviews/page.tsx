@@ -10,6 +10,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { isLocale } from '@/i18n/config';
 import { getHomeData } from '@/lib/api';
 import { getBrand, getSiteDictionary } from '@/lib/siteSettings';
+import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
 
@@ -22,10 +23,10 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   const t = dictionary.reviewsPage;
   const title = `${t.metaTitle} | ${brand.siteName}`;
   return {
-    title,
-    description: t.subtitle,
+    title: plainText(title),
+    description: plainText(t.subtitle),
     alternates: { canonical: `/${locale}/reviews`, languages: { en: '/en/reviews', bn: '/bn/reviews', 'x-default': '/en/reviews' } },
-    openGraph: { title, description: t.subtitle, url: `/${locale}/reviews`, siteName: brand.siteName, type: 'website' },
+    openGraph: { title: plainText(title), description: plainText(t.subtitle), url: `/${locale}/reviews`, siteName: brand.siteName, type: 'website' },
   };
 };
 
@@ -45,7 +46,7 @@ export default async function ReviewsPage({ params }: PageProps) {
       <PageBanner titleLines={t.titleLines} subtitle={t.subtitle} homeHref={`/${locale}`} homeLabel={dictionary.nav.home} crumb={t.crumb} />
 
       {data.testimonials.length === 0 ? (
-        <p className="container-page section-y text-center text-muted">{t.empty}</p>
+        <p className="container-page section-y text-center text-muted"><RichText text={t.empty} /></p>
       ) : (
         <>
           <div className="container-page pt-[var(--section-space)]">

@@ -35,7 +35,12 @@ export const TEXT_GROUPS: { key: string; label: string; hint: string }[] = [
   { key: 'error', label: 'Error Pages', hint: 'Shown when a page is missing or fails.' },
 ];
 
-// Text that understands a few HTML tags (see components/ui/RichText.tsx): Website Text shows a hint and a preview for it
+// Every text shown as words on the site understands a few HTML tags (components/ui/RichText.tsx), and Website Text shows a
+// preview when one is used. These are the exceptions, used where formatting cannot show: titles and descriptions for
+// search engines, screen reader labels and the grey hint inside empty form boxes. Tags typed there are removed.
+export const PLAIN_TEXT = /^(meta\..+|a11y\..+|.+\.metaTitle|.+[pP]laceholder|nav\.switchLanguageLabel)$/;
+
+// Fields that always open as a large box, as they usually hold line breaks
 export const RICH_TEXT = /^hero\.subtitleLines\.\d+$/;
 
 const words = (key: string) => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase());

@@ -6,6 +6,7 @@ import { formatNumber } from '@/lib/format';
 import { SECTION_IDS } from '@/lib/site';
 import { PrimaryLink } from '../ui/Button';
 import { Eyebrow } from '../ui/SectionHeading';
+import { RichText } from '../ui/RichText';
 
 interface PricingExtrasProps {
   locale: Locale;
@@ -29,7 +30,7 @@ export const PricingExtras = ({ locale, t, included, steps, extras, plans }: Pri
 
       {included.length > 0 && (
         <div className="reveal mt-10 flex flex-col gap-3 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-5 py-4 text-[0.8125rem] sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-4 sm:gap-y-2 sm:rounded-full sm:px-6 sm:py-3.5">
-          <p className="font-semibold text-white">{t.includedLabel}:</p>
+          <p className="font-semibold text-white"><RichText text={t.includedLabel} />:</p>
           {/* A list down the side on phones, one line on wide screens; long items wrap rather than overflow */}
           <ul className="flex flex-col gap-2.5 sm:contents">
             {included.map((item) => (
@@ -37,7 +38,7 @@ export const PricingExtras = ({ locale, t, included, steps, extras, plans }: Pri
                 <span aria-hidden className="grid size-4 shrink-0 place-items-center rounded-full bg-primary text-white">
                   <Check className="size-2.5" strokeWidth={3.5} />
                 </span>
-                {item}
+                <RichText text={item} />
               </li>
             ))}
           </ul>
@@ -47,9 +48,9 @@ export const PricingExtras = ({ locale, t, included, steps, extras, plans }: Pri
       <section aria-labelledby="after-booking-title" className="reveal pricing-panel relative mt-8 overflow-hidden rounded-[1.75rem] p-6 sm:p-8 lg:p-10">
         <div className="mx-auto max-w-2xl text-center">
           <h2 id="after-booking-title" className="text-[1.75rem] font-medium sm:text-4xl">
-            {t.stepsTitleLead} <span className="pricing-accent">{t.stepsTitleAccent}</span>
+            <RichText text={t.stepsTitleLead} /> <span className="pricing-accent"><RichText text={t.stepsTitleAccent} /></span>
           </h2>
-          <p className="mt-3 text-sm text-muted sm:text-base">{t.stepsSubtitle}</p>
+          <p className="mt-3 text-sm text-muted sm:text-base"><RichText text={t.stepsSubtitle} /></p>
         </div>
 
         <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -62,11 +63,11 @@ export const PricingExtras = ({ locale, t, included, steps, extras, plans }: Pri
                     <Icon className="size-5" />
                   </span>
                   <span className="text-xs font-medium tabular-nums text-white/45">
-                    {t.step} {formatNumber(index + 1, locale)}
+                    <RichText text={t.step} /> <RichText text={formatNumber(index + 1, locale)} />
                   </span>
                 </div>
-                <h3 className="mt-5 text-base font-semibold leading-snug">{step.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.text}</p>
+                <h3 className="mt-5 text-base font-semibold leading-snug"><RichText text={step.title} /></h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted"><RichText text={step.text} /></p>
               </li>
             );
           })}
@@ -76,10 +77,10 @@ export const PricingExtras = ({ locale, t, included, steps, extras, plans }: Pri
       {extras.length > 0 && (
         <div className="mt-16 lg:mt-20">
           <div className="reveal mx-auto max-w-2xl text-center">
-            <Eyebrow>{t.extrasEyebrow}</Eyebrow>
+            <Eyebrow><RichText text={t.extrasEyebrow} /></Eyebrow>
             <h2 className="mt-5 text-3xl font-medium sm:text-4xl lg:text-[2.75rem]">
-              <span className="block">{t.extrasTitleLead}</span>
-              <span className="problems-accent block">{t.extrasTitleAccent}</span>
+              <span className="block"><RichText text={t.extrasTitleLead} /></span>
+              <span className="problems-accent block"><RichText text={t.extrasTitleAccent} /></span>
             </h2>
           </div>
 
@@ -88,13 +89,13 @@ export const PricingExtras = ({ locale, t, included, steps, extras, plans }: Pri
               {extras.map((item) => (
                 <li key={item} className="flex items-start gap-3 text-[0.9375rem] leading-snug text-white/85">
                   <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={2.5} />
-                  {item}
+                  <RichText text={item} />
                 </li>
               ))}
             </ul>
             <div className="mt-8 flex flex-col items-start gap-4 border-t border-white/10 pt-7 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-xl text-sm text-muted">{t.extrasText}</p>
-              <PrimaryLink href={`/${locale}/contact`}>{t.extrasCta}</PrimaryLink>
+              <p className="max-w-xl text-sm text-muted"><RichText text={t.extrasText} /></p>
+              <PrimaryLink href={`/${locale}/contact`}><RichText text={t.extrasCta} /></PrimaryLink>
             </div>
           </div>
         </div>

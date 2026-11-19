@@ -32,6 +32,8 @@ export const en = {
     cta: 'Schedule a Meeting',
     switchLanguage: 'বাংলা',
     switchLanguageLabel: 'বাংলায় দেখুন',
+    menu: 'Menu',
+    getInTouch: 'Get in touch',
   },
   hero: {
     eyebrow: 'Connecting Technology With Business Growth.',

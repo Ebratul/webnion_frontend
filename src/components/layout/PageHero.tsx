@@ -1,5 +1,6 @@
 import { ChevronRight, House } from 'lucide-react';
 import Link from 'next/link';
+import { RichText, plainText } from '../ui/RichText';
 
 interface PageHeroProps {
   title: string;
@@ -14,20 +15,20 @@ export const PageHero = ({ title, homeHref, homeLabel, crumb, translateTitle = t
     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-full bg-[radial-gradient(ellipse_60%_90%_at_50%_-10%,color-mix(in_srgb,var(--primary)_28%,transparent),transparent_70%)]" />
     <div className="relative">
       <h1 translate={translateTitle ? undefined : 'no'} className="mx-auto max-w-4xl text-3xl font-semibold sm:text-4xl lg:text-5xl">
-        {title}
+        <RichText text={title} />
       </h1>
-      <nav aria-label={crumb} className="mt-6">
+      <nav aria-label={plainText(crumb)} className="mt-6">
         <ol className="inline-flex items-center gap-2 rounded-full border border-line bg-white/5 px-4 py-1.5 text-xs text-muted">
           <li>
             <Link href={homeHref} className="inline-flex items-center gap-1.5 py-1 transition-colors duration-200 hover:text-fg">
               <House aria-hidden className="size-3.5" />
-              {homeLabel}
+              <RichText text={homeLabel} />
             </Link>
           </li>
           <li aria-hidden>
             <ChevronRight className="size-3" />
           </li>
-          <li aria-current="page" className="text-fg">{crumb}</li>
+          <li aria-current="page" className="text-fg"><RichText text={crumb} /></li>
         </ol>
       </nav>
     </div>

@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from 'lucide-react';
 import { useLayoutEffect } from 'react';
+import { plainText } from '../ui/RichText';
 
 type Theme = 'dark' | 'light';
 
@@ -43,7 +44,7 @@ export const ThemeToggle = ({ label }: { label: string }) => {
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={label}
+      aria-label={plainText(label)}
       className="grid size-9 place-items-center rounded-full bg-primary text-white transition-colors duration-200 hover:bg-primary-hover sm:size-10"
     >
       <Sun aria-hidden className="hidden size-4 dark:block" />

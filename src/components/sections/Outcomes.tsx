@@ -6,6 +6,7 @@ import { getSiteImages } from '@/lib/siteSettings';
 import { PrimaryLink } from '../ui/Button';
 import { LineReveal } from '../ui/LineReveal';
 import { LineText } from '../ui/LineText';
+import { RichText } from '../ui/RichText';
 
 const photoClass = 'rounded-2xl object-cover';
 
@@ -23,7 +24,7 @@ export const Outcomes = async ({ t }: { t: Dictionary['outcomes'] }) => {
                 <LineText text={t.title} />
               </h2>
               <div data-line-item className="mt-7">
-                <PrimaryLink href={`#${SECTION_IDS.contact}`}>{t.cta}</PrimaryLink>
+                <PrimaryLink href={`#${SECTION_IDS.contact}`}><RichText text={t.cta} /></PrimaryLink>
               </div>
             </LineReveal>
 
@@ -44,7 +45,7 @@ export const Outcomes = async ({ t }: { t: Dictionary['outcomes'] }) => {
               <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-white">
                 <Check aria-hidden className="size-3.5" strokeWidth={3} />
               </span>
-              {item}
+              <RichText text={item} />
             </li>
           ))}
         </ul>

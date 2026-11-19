@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, Heading2, ImagePlus, List, Pilcrow, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import type { Block, LocalizedValue } from '@/lib/admin/resources';
+import { RichText } from '../ui/RichText';
 import { inputClass } from './ui';
 
 export { inputClass, labelClass } from './ui';
@@ -142,6 +143,16 @@ export const VideoField = ({ value, onChange, id }: ValueProps<string> & { id: s
   );
 };
 
+// Text on the site understands <br>, <b>, <i>, <u>, <small> and <span style="color:#…">. Once one is typed, this shows
+// how it will look.
+export const FormatPreview = ({ value, lang }: { value: string; lang?: string }) =>
+  /[<\n]/.test(value) ? (
+    <div lang={lang} className="mt-2 rounded-lg border border-dashed border-line bg-white/[0.03] px-3 py-2 text-sm leading-relaxed text-fg/80">
+      <span className="mb-1 block text-[0.65rem] font-semibold uppercase tracking-wider text-muted">Preview</span>
+      <RichText text={value} />
+    </div>
+  ) : null;
+
 export const LocalizedField = ({ value, onChange, multiline, id, suggestions }: ValueProps<LocalizedValue> & { multiline?: boolean; id: string; suggestions?: LocalizedValue[] }) => {
   const Control = multiline ? 'textarea' : 'input';
   const extra = multiline ? { rows: 4 } : {};
@@ -158,6 +169,7 @@ export const LocalizedField = ({ value, onChange, multiline, id, suggestions }: 
       <div>
         <label htmlFor={`${id}-en`} className="mb-1.5 block text-xs text-muted">English</label>
         <Control id={`${id}-en`} value={value.en} list={lists ? `${id}-en-list` : undefined} onChange={(event) => onEnglish(event.target.value)} className={inputClass} {...extra} />
+        <FormatPreview value={value.en} />
         {lists && (
           <datalist id={`${id}-en-list`}>
             {suggestions.map((item) => <option key={item.en} value={item.en} />)}
@@ -175,6 +187,7 @@ export const LocalizedField = ({ value, onChange, multiline, id, suggestions }: 
           className={inputClass}
           {...extra}
         />
+        <FormatPreview value={value.bn} lang="bn" />
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { ServiceCard } from '@/components/ui/ServiceCard';
 import { isLocale } from '@/i18n/config';
 import { getHomeData } from '@/lib/api';
 import { getSiteDictionary } from '@/lib/siteSettings';
+import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
 
@@ -17,10 +18,10 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   const t = (await getSiteDictionary(locale)).servicePage;
 
   return {
-    title: t.metaTitle,
-    description: t.subtitle,
+    title: plainText(t.metaTitle),
+    description: plainText(t.subtitle),
     alternates: { canonical: `/${locale}/service`, languages: { en: '/en/service', bn: '/bn/service', 'x-default': '/en/service' } },
-    openGraph: { title: t.metaTitle, description: t.subtitle, url: `/${locale}/service`, siteName: 'Webnion', type: 'website' },
+    openGraph: { title: plainText(t.metaTitle), description: plainText(t.subtitle), url: `/${locale}/service`, siteName: 'Webnion', type: 'website' },
   };
 };
 
@@ -38,7 +39,7 @@ export default async function ServicePage({ params }: PageProps) {
 
       <div className="container-page section-y">
         {services.length === 0 ? (
-          <p className="py-16 text-center text-muted">{t.empty}</p>
+          <p className="py-16 text-center text-muted"><RichText text={t.empty} /></p>
         ) : (
           <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => (

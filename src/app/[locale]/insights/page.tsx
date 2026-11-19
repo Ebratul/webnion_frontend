@@ -8,6 +8,7 @@ import { ShowMoreGrid } from '@/components/ui/ShowMoreGrid';
 import { isLocale } from '@/i18n/config';
 import { getBlogPosts } from '@/lib/api';
 import { getBrand, getSiteDictionary } from '@/lib/siteSettings';
+import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
 
@@ -22,10 +23,10 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   const [t, brand] = await Promise.all([getSiteDictionary(locale).then((dictionary) => dictionary.blog), getBrand()]);
   const title = `${t.title} | ${brand.siteName}`;
   return {
-    title,
-    description: t.subtitle,
+    title: plainText(title),
+    description: plainText(t.subtitle),
     alternates: { canonical: `/${locale}/insights`, languages: { en: '/en/insights', bn: '/bn/insights', 'x-default': '/en/insights' } },
-    openGraph: { title, description: t.subtitle, url: `/${locale}/insights`, siteName: brand.siteName, type: 'website' },
+    openGraph: { title: plainText(title), description: plainText(t.subtitle), url: `/${locale}/insights`, siteName: brand.siteName, type: 'website' },
   };
 };
 
@@ -52,18 +53,18 @@ export default async function BlogPage({ params, searchParams }: PageProps) {
 
       <div className="container-page section-y">
         {tags.length > 0 && (
-          <nav aria-label={t.tags} className="mb-10 flex flex-wrap justify-center gap-2">
-            <Link href={basePath} scroll={false} aria-current={!tag ? 'page' : undefined} className={chip(!tag)}>{t.allTags}</Link>
+          <nav aria-label={plainText(t.tags)} className="mb-10 flex flex-wrap justify-center gap-2">
+            <Link href={basePath} scroll={false} aria-current={!tag ? 'page' : undefined} className={chip(!tag)}><RichText text={t.allTags} /></Link>
             {tags.map((item) => (
               <Link key={item} href={`${basePath}?tag=${encodeURIComponent(item)}`} scroll={false} aria-current={tag === item ? 'page' : undefined} className={chip(tag?.toLowerCase() === item.toLowerCase())}>
-                {item}
+                <RichText text={item} />
               </Link>
             ))}
           </nav>
         )}
 
         {posts.length === 0 ? (
-          <p className="py-16 text-center text-muted">{t.empty}</p>
+          <p className="py-16 text-center text-muted"><RichText text={t.empty} /></p>
         ) : (
           // A new topic starts again from the first twelve
           <ShowMoreGrid key={tag?.toLowerCase() ?? 'all'} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" moreLabel={t.showMore} statusLabel={t.showing} locale={locale}>

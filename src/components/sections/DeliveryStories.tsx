@@ -7,6 +7,7 @@ import { PrimaryLink } from '../ui/Button';
 import { DraggableMarquee } from '../ui/DraggableMarquee';
 import { LineReveal } from '../ui/LineReveal';
 import { LineText } from '../ui/LineText';
+import { RichText } from '../ui/RichText';
 
 interface DeliveryStoriesProps {
   t: Dictionary['delivery'];
@@ -23,8 +24,8 @@ const StoryCard = ({ story, copy }: { story: DeliveryStory; copy: boolean }) => 
     <article className="relative aspect-[4/5] overflow-clip rounded-3xl bg-surface-2">
       <Image src={story.image} alt={copy ? '' : story.title} fill sizes="320px" draggable={false} className="object-cover" />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent p-5 pt-20 text-white">
-        <h3 className="text-base font-medium tracking-normal">{story.title}</h3>
-        <p className="mt-0.5 text-xs text-white/80">{story.caption}</p>
+        <h3 className="text-base font-medium tracking-normal"><RichText text={story.title} /></h3>
+        <p className="mt-0.5 text-xs text-white/80"><RichText text={story.caption} /></p>
       </div>
     </article>
   </li>
@@ -46,7 +47,7 @@ export const DeliveryStories = ({ t, stories }: DeliveryStoriesProps) => {
               <LineText text={t.subtitle} />
             </p>
             <div data-line-item className="mt-4">
-              <PrimaryLink href={`#${SECTION_IDS.contact}`}>{t.cta}</PrimaryLink>
+              <PrimaryLink href={`#${SECTION_IDS.contact}`}><RichText text={t.cta} /></PrimaryLink>
             </div>
           </div>
         </LineReveal>

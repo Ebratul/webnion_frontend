@@ -8,6 +8,7 @@ import { WhatsAppIcon } from '../ui/BrandIcons';
 import { LineReveal } from '../ui/LineReveal';
 import { LineText } from '../ui/LineText';
 import { InquiryButton, InquiryDialog } from './InquiryDialog';
+import { RichText } from '../ui/RichText';
 
 interface FinalInquiryProps {
   locale: Locale;
@@ -49,15 +50,15 @@ export const FinalInquiry = async ({ locale, t, closeLabel, services, plans }: F
               <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" className={badgeClass}>
                 <WhatsAppIcon className="size-6 text-whatsapp" />
                 <span>
-                  <span className="block text-[0.6875rem] leading-tight text-white/75">{t.whatsappSmall}</span>
-                  <span className="block text-sm font-semibold leading-tight">{t.whatsappBig}</span>
+                  <span className="block text-[0.6875rem] leading-tight text-white/75"><RichText text={t.whatsappSmall} /></span>
+                  <span className="block text-sm font-semibold leading-tight"><RichText text={t.whatsappBig} /></span>
                 </span>
               </a>
               <InquiryButton className={badgeClass}>
                 <Send aria-hidden className="size-6 text-accent" />
                 <span>
-                  <span className="block text-[0.6875rem] leading-tight text-white/75">{t.inquirySmall}</span>
-                  <span className="block text-sm font-semibold leading-tight">{t.inquiryBig}</span>
+                  <span className="block text-[0.6875rem] leading-tight text-white/75"><RichText text={t.inquirySmall} /></span>
+                  <span className="block text-sm font-semibold leading-tight"><RichText text={t.inquiryBig} /></span>
                 </span>
               </InquiryButton>
             </div>

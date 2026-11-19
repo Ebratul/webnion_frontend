@@ -6,6 +6,7 @@ import { SECTION_IDS } from '@/lib/site';
 import type { PricingPlan } from '@/lib/types';
 import { SectionHeading } from '../ui/SectionHeading';
 import { ServiceLink } from '../ui/ServiceLink';
+import { RichText } from '../ui/RichText';
 
 interface PricingProps {
   locale: Locale;
@@ -25,16 +26,16 @@ const ButtonArrow = () => (
 const Price = ({ plan, locale, taka }: { plan: PricingPlan; locale: Locale; taka: TakaPrices }) => {
   const price = localPrice(plan.price, plan.currency, locale, taka);
   const { symbol, amount, symbolFirst } = formatPriceParts(price.amount, price.currency, locale);
-  const sign = <span className="self-start pt-1 text-xl font-medium text-[#555]">{symbol}</span>;
+  const sign = <span className="self-start pt-1 text-xl font-medium text-[#555]"><RichText text={symbol} /></span>;
 
   return (
     <p className="mt-7 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
       <span className="inline-flex items-baseline gap-0.5">
         {symbolFirst && sign}
-        <span className="text-5xl font-medium leading-none tabular-nums text-[#111]">{amount}</span>
+        <span className="text-5xl font-medium leading-none tabular-nums text-[#111]"><RichText text={amount} /></span>
         {!symbolFirst && sign}
       </span>
-      {plan.priceLabel && <span className="ml-1 text-sm text-[#6f6f6f]">{plan.priceLabel}</span>}
+      {plan.priceLabel && <span className="ml-1 text-sm text-[#6f6f6f]"><RichText text={plan.priceLabel} /></span>}
     </p>
   );
 };
@@ -49,10 +50,10 @@ const Plan = ({ plan, t, locale, taka }: { plan: PricingPlan; t: Dictionary['pri
     }`}
   >
     <div className="flex min-h-8 items-center justify-between gap-3">
-      <h3 className="text-xl font-semibold text-[#1a1a1a]">{plan.name}</h3>
-      {plan.badge && <span className="whitespace-nowrap rounded-full border border-primary/30 bg-tint px-3 py-1 text-xs font-medium text-accent">{plan.badge}</span>}
+      <h3 className="text-xl font-semibold text-[#1a1a1a]"><RichText text={plan.name} /></h3>
+      {plan.badge && <span className="whitespace-nowrap rounded-full border border-primary/30 bg-tint px-3 py-1 text-xs font-medium text-accent"><RichText text={plan.badge} /></span>}
     </div>
-    <p className="mt-2 text-sm leading-snug text-[#6f6f6f] lg:min-h-10">{plan.tagline}</p>
+    <p className="mt-2 text-sm leading-snug text-[#6f6f6f] lg:min-h-10"><RichText text={plan.tagline} /></p>
 
     <Price plan={plan} locale={locale} taka={taka} />
 
@@ -60,7 +61,7 @@ const Plan = ({ plan, t, locale, taka }: { plan: PricingPlan; t: Dictionary['pri
       slug={plan.slug}
       className="plan-btn group mt-7 flex min-h-12 items-center justify-center rounded-full bg-primary px-5 text-[0.9375rem] font-medium text-white hover:bg-primary-hover hover:shadow-[0_12px_24px_-10px_var(--primary)] focus-visible:bg-primary-hover"
     >
-      {plan.buttonLabel ?? t.cta}
+      <RichText text={plan.buttonLabel ?? t.cta} />
       <ButtonArrow />
     </ServiceLink>
 
@@ -70,12 +71,12 @@ const Plan = ({ plan, t, locale, taka }: { plan: PricingPlan; t: Dictionary['pri
           <span aria-hidden className={`mt-px grid size-5 shrink-0 place-items-center rounded-full ${plan.isFeatured ? 'bg-primary text-white' : 'bg-tint text-accent'}`}>
             <Check className="size-3" strokeWidth={3} />
           </span>
-          {feature}
+          <RichText text={feature} />
         </li>
       ))}
     </ul>
 
-    {plan.note && <p className="mt-8 text-xs leading-relaxed text-[#6f6f6f]">{plan.note}</p>}
+    {plan.note && <p className="mt-8 text-xs leading-relaxed text-[#6f6f6f]"><RichText text={plan.note} /></p>}
   </li>
 );
 
@@ -93,7 +94,7 @@ export const PricingPlans = ({ locale, t, plans, taka, onDark = false }: Pricing
       ))}
     </ul>
 
-    <p className={`reveal mx-auto max-w-2xl text-center text-xs leading-relaxed ${onDark ? 'mt-6 text-white/55' : 'mt-12 text-[#6f6f6f]'}`}>{t.note}</p>
+    <p className={`reveal mx-auto max-w-2xl text-center text-xs leading-relaxed ${onDark ? 'mt-6 text-white/55' : 'mt-12 text-[#6f6f6f]'}`}><RichText text={t.note} /></p>
   </>
 );
 

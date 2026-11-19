@@ -72,7 +72,7 @@ export const defaultNavigation = (en: Dictionary, bn: Dictionary, contact: Conta
       { name: both(en.footer.bangladesh, bn.footer.bangladesh), address: both(en.footer.bangladeshAddress, bn.footer.bangladeshAddress) },
       { name: both(en.footer.italy, bn.footer.italy), address: both(en.footer.italyAddress, bn.footer.italyAddress) },
     ],
-    offered: NEW_PAGES.map((page) => page.key),
+    offered: [...NEW_PAGES.map((page) => page.key), COMPANY_RESET],
   };
 };
 
@@ -102,6 +102,23 @@ export const withNewPages = (navigation: NavigationSettings, en: Dictionary, bn:
   }
   return { ...navigation, header, offered: [...offered, ...pending.map((page) => page.key)] };
 };
+
+// The Company column had been filled with every policy page, which the footer's bottom line already links to. It goes
+// back to its four links (the brand, Insights, the team and the privacy policy) once; the privacy link already saved is
+// kept, as it may point to the Privacy Policy page. Noted in `offered`, so later edits in Menu & Footer are kept.
+const COMPANY_RESET = 'company-links-2026-11';
+
+const withCompanyReset = (navigation: NavigationSettings, defaults: NavLink[]): NavigationSettings => {
+  const offered = navigation.offered ?? [];
+  if (offered.includes(COMPANY_RESET)) return { ...navigation, footerCompany: navigation.footerCompany ?? defaults };
+  const privacy = navigation.footerCompany?.find((link) => /privacy/i.test(link.href) || /privacy/i.test(link.label.en));
+  const footerCompany = defaults.map((link, index) => (index === defaults.length - 1 && privacy ? privacy : link));
+  return { ...navigation, footerCompany, offered: [...offered, COMPANY_RESET] };
+};
+
+// A saved menu brought up to date: the Company column (added later, then reset once) and links to pages added since
+export const withSavedUpdates = (navigation: NavigationSettings, en: Dictionary, bn: Dictionary, contact: ContactSettings): NavigationSettings =>
+  withNewPages(withCompanyReset(navigation, defaultCompanyLinks(en, bn, contact)), en, bn);
 
 export const isExternal = (href: string) => /^(https?:|mailto:|tel:)/.test(href);
 

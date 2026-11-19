@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n';
 import { toAsciiDigits } from '@/lib/format';
 import { inquiryRuleMessage, type InquiryErrorBody } from '@/lib/inquiryErrors';
+import { RichText } from '../ui/RichText';
 
 export type InquiryField = 'name' | 'email' | 'phone' | 'message';
 type FieldErrors = Partial<Record<InquiryField, string>>;
@@ -96,7 +97,7 @@ export const useInquirySubmit = (locale: Locale, messages: Dictionary['inquiry']
 // Off-screen for people and screen readers, tempting for bots
 export const InquiryHoneypot = ({ label }: { label: string }) => (
   <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">
-    <label htmlFor="website">{label}</label>
+    <label htmlFor="website"><RichText text={label} /></label>
     <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
   </div>
 );

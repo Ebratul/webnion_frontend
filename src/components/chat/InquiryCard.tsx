@@ -7,6 +7,7 @@ import type { Dictionary } from '@/i18n';
 import { toAsciiDigits } from '@/lib/format';
 import { inquiryRuleMessage, type InquiryErrorBody } from '@/lib/inquiryErrors';
 import type { InquiryProposal } from './useChat';
+import { RichText } from '../ui/RichText';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^\+?[0-9][0-9\s()-]{6,18}$/;
@@ -57,14 +58,14 @@ export const InquiryCard = ({ proposal, locale, t, rules, onDone }: { proposal: 
     return (
       <p role="status" className="mt-2 flex items-start gap-2 rounded-2xl border border-line bg-tint p-3 text-sm">
         <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
-        {t.inquirySent}
+        <RichText text={t.inquirySent} />
       </p>
     );
   }
 
   const field = (key: keyof typeof values, label: string, type = 'text') => (
     <label className="block text-xs font-medium text-muted" htmlFor={`${id}-${key}`}>
-      {label}
+      <RichText text={label} />
       {key === 'message' ? (
         <textarea id={`${id}-${key}`} rows={3} maxLength={2000} value={values[key]} onChange={(event) => setValues({ ...values, [key]: event.target.value })} className={inputClass} />
       ) : (
@@ -75,19 +76,19 @@ export const InquiryCard = ({ proposal, locale, t, rules, onDone }: { proposal: 
 
   return (
     <form onSubmit={submit} className="mt-2 space-y-2.5 rounded-2xl border border-primary/30 bg-surface p-3.5" aria-labelledby={`${id}-title`}>
-      <p id={`${id}-title`} className="text-sm font-semibold">{t.inquiryTitle}</p>
-      <p className="text-xs text-muted">{t.inquiryHint}</p>
+      <p id={`${id}-title`} className="text-sm font-semibold"><RichText text={t.inquiryTitle} /></p>
+      <p className="text-xs text-muted"><RichText text={t.inquiryHint} /></p>
       {field('name', t.inquiryName)}
       {field('email', t.inquiryEmail, 'email')}
       {field('phone', t.inquiryPhone, 'tel')}
       {field('message', t.inquiryMessage)}
-      {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400"><RichText text={error} /></p>}
       <div className="flex flex-wrap gap-2 pt-1">
         <button type="submit" disabled={status === 'sending'} className="inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-primary-hover disabled:opacity-60">
-          {status === 'sending' ? t.inquirySending : t.inquirySend}
+          <RichText text={status === 'sending' ? t.inquirySending : t.inquirySend} />
         </button>
         <button type="button" onClick={() => onDone('dismissed')} className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm transition-colors duration-200 hover:border-primary">
-          {t.inquiryCancel}
+          <RichText text={t.inquiryCancel} />
         </button>
       </div>
     </form>

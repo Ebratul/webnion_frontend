@@ -11,6 +11,7 @@ import { getCaseStudy } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { SECTION_IDS, sectionHref } from '@/lib/site';
 import { getSiteDictionary } from '@/lib/siteSettings';
+import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
 
@@ -27,13 +28,13 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   const path = `/case-studies/${slug}`;
 
   return {
-    title,
-    description,
+    title: plainText(title),
+    description: plainText(description),
     alternates: {
       canonical: `/${locale}${path}`,
       languages: { en: `/en${path}`, bn: `/bn${path}`, 'x-default': `/en${path}` },
     },
-    openGraph: { title, description, url: `/${locale}${path}`, siteName: 'Webnion', type: 'article', images: [study.image] },
+    openGraph: { title: plainText(title), description: plainText(description), url: `/${locale}${path}`, siteName: 'Webnion', type: 'article', images: [study.image] },
   };
 };
 
@@ -55,10 +56,10 @@ export default async function CaseStudyPage({ params }: PageProps) {
         <Image src={study.image} alt="" width={870} height={570} priority sizes="(min-width: 768px) 768px, 100vw" className="h-auto w-full rounded-2xl" />
 
         <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-muted">
-          <span className="rounded-full border border-line bg-tint px-3 py-1 font-medium text-accent">{study.category}</span>
+          <span className="rounded-full border border-line bg-tint px-3 py-1 font-medium text-accent"><RichText text={study.category} /></span>
           {study.publishedAt && (
             <span>
-              {labels.published}: {formatDate(study.publishedAt, locale)}
+              <RichText text={labels.published} />: <RichText text={formatDate(study.publishedAt, locale)} />
             </span>
           )}
         </div>
@@ -72,7 +73,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
           className="mt-6 inline-flex items-center gap-2 py-1 text-sm text-muted transition-colors duration-200 hover:text-accent"
         >
           <ArrowLeft aria-hidden className="size-4" />
-          {labels.back}
+          <RichText text={labels.back} />
         </Link>
       </div>
     </PageShell>

@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n';
 import type { OutcomeCard } from '@/lib/types';
 import { PrimaryLink } from '../ui/Button';
+import { RichText } from '../ui/RichText';
 
 interface OutcomeCardsProps {
   locale: Locale;
@@ -20,7 +21,7 @@ export const OutcomeCards = ({ locale, t, cards }: OutcomeCardsProps) => {
 
   return (
     <section aria-labelledby="outcome-cards-title" className="pt-[var(--section-space)]">
-      <h2 id="outcome-cards-title" className="sr-only">{t.label}</h2>
+      <h2 id="outcome-cards-title" className="sr-only"><RichText text={t.label} /></h2>
       <div className="container-page">
         <ol className="outcome-stack" style={{ '--steps': Math.max(cards.length - 1, 1) } as CSSProperties}>
           {cards.map((card, index) => {
@@ -34,9 +35,9 @@ export const OutcomeCards = ({ locale, t, cards }: OutcomeCardsProps) => {
             >
               <article className={`outcome-card band-light grid gap-6 rounded-2xl border border-line p-5 lg:gap-10 ${imageFirst ? 'lg:grid-cols-[27.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_27.5rem]'}`}>
                 <div className={`flex min-w-0 flex-col lg:py-2 ${imageFirst ? 'lg:order-2 lg:pr-3' : 'lg:pl-3'}`}>
-                  {card.eyebrow && <p className="text-sm font-semibold leading-6 text-accent">{card.eyebrow}</p>}
-                  <h3 className="mt-3 text-2xl font-medium sm:text-3xl lg:text-[2.25rem]">{card.title}</h3>
-                  <p className="mt-3 text-sm text-muted sm:text-[0.9375rem]">{card.description}</p>
+                  {card.eyebrow && <p className="text-sm font-semibold leading-6 text-accent"><RichText text={card.eyebrow} /></p>}
+                  <h3 className="mt-3 text-2xl font-medium sm:text-3xl lg:text-[2.25rem]"><RichText text={card.title} /></h3>
+                  <p className="mt-3 text-sm text-muted sm:text-[0.9375rem]"><RichText text={card.description} /></p>
 
                   {card.points.length > 0 && (
                     <ul className="mt-5 grid gap-x-5 gap-y-2.5 sm:grid-cols-2">
@@ -45,7 +46,7 @@ export const OutcomeCards = ({ locale, t, cards }: OutcomeCardsProps) => {
                           <span aria-hidden className="mt-px grid size-[1.125rem] shrink-0 place-items-center rounded-full bg-primary text-white">
                             <Check className="size-3" strokeWidth={3} />
                           </span>
-                          {point}
+                          <RichText text={point} />
                         </li>
                       ))}
                     </ul>
@@ -53,7 +54,7 @@ export const OutcomeCards = ({ locale, t, cards }: OutcomeCardsProps) => {
 
                   {card.buttonLabel && card.buttonUrl && (
                     <div className="mt-6 lg:mt-auto lg:pt-6">
-                      <PrimaryLink href={buttonHref(card.buttonUrl, locale)}>{card.buttonLabel}</PrimaryLink>
+                      <PrimaryLink href={buttonHref(card.buttonUrl, locale)}><RichText text={card.buttonLabel} /></PrimaryLink>
                     </div>
                   )}
                 </div>

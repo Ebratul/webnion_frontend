@@ -12,6 +12,7 @@ import { getProject } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { SECTION_IDS, sectionHref } from '@/lib/site';
 import { getSiteDictionary } from '@/lib/siteSettings';
+import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
 
@@ -28,13 +29,13 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   const path = `/project/${slug}`;
 
   return {
-    title,
-    description,
+    title: plainText(title),
+    description: plainText(description),
     alternates: {
       canonical: `/${locale}${path}`,
       languages: { en: `/en${path}`, bn: `/bn${path}`, 'x-default': `/en${path}` },
     },
-    openGraph: { title, description, url: `/${locale}${path}`, siteName: 'Webnion', type: 'article', images: [project.image] },
+    openGraph: { title: plainText(title), description: plainText(description), url: `/${locale}${path}`, siteName: 'Webnion', type: 'article', images: [project.image] },
   };
 };
 
@@ -73,7 +74,7 @@ export default async function ProjectPage({ params }: PageProps) {
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-3xl border border-line bg-surface">
-            <h2 className="border-b border-line px-6 py-5 text-lg font-semibold">{labels.infoTitle}</h2>
+            <h2 className="border-b border-line px-6 py-5 text-lg font-semibold"><RichText text={labels.infoTitle} /></h2>
             <dl className="space-y-5 p-6">
               {info.map(({ label, value, Icon }) => (
                 <div key={label} className="relative flex min-h-10 flex-col justify-center pl-[3.25rem]">
@@ -81,20 +82,20 @@ export default async function ProjectPage({ params }: PageProps) {
                     <span className="absolute left-0 top-0 grid size-10 place-items-center rounded-full bg-primary text-white">
                       <Icon aria-hidden className="size-4" />
                     </span>
-                    {label}
+                    <RichText text={label} />
                   </dt>
-                  <dd className="text-sm font-medium">{value}</dd>
+                  <dd className="text-sm font-medium"><RichText text={value} /></dd>
                 </div>
               ))}
             </dl>
           </div>
-          <SecondaryLink href={sectionHref(locale, SECTION_IDS.contact)} className="mt-4 w-full">{t.nav.cta}</SecondaryLink>
+          <SecondaryLink href={sectionHref(locale, SECTION_IDS.contact)} className="mt-4 w-full"><RichText text={t.nav.cta} /></SecondaryLink>
           <Link
             href={`/${locale}/project`}
             className="mt-4 inline-flex items-center gap-2 py-1 text-sm text-muted transition-colors duration-200 hover:text-accent"
           >
             <ArrowLeft aria-hidden className="size-4" />
-            {labels.back}
+            <RichText text={labels.back} />
           </Link>
         </aside>
       </div>

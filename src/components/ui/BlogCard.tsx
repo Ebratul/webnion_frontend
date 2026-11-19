@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/format';
 import type { BlogPostSummary } from '@/lib/types';
 import { CardCover } from './CardCover';
 import { coverCardBodyClass, imageCardClass } from './imageCard';
+import { RichText } from './RichText';
 
 
 // level follows the page: h2 on the blog list, h3 under a section heading
@@ -21,25 +22,25 @@ export const BlogCard = ({ post, locale, t, priority = false, level = 3, keepScr
           <p className="mb-2 flex flex-wrap gap-1.5">
             {post.tags.slice(0, 2).map((tag) => (
               <Link key={tag} href={`/${locale}/insights?tag=${encodeURIComponent(tag)}`} scroll={!keepScroll} className="rounded-full border border-white/15 px-2.5 py-0.5 text-[0.6875rem] font-medium text-accent transition-colors duration-200 hover:border-accent">
-                {tag}
+                <RichText text={tag} />
               </Link>
             ))}
           </p>
         )}
         <Heading className="text-base font-medium leading-snug text-white">
-          <Link href={href} className="block py-0.5 transition-colors duration-200 hover:text-accent">{post.title}</Link>
+          <Link href={href} className="block py-0.5 transition-colors duration-200 hover:text-accent"><RichText text={post.title} /></Link>
         </Heading>
-        {post.excerpt && <p className="mt-2 line-clamp-3 text-sm text-white/75">{post.excerpt}</p>}
+        {post.excerpt && <p className="mt-2 line-clamp-3 text-sm text-white/75"><RichText text={post.excerpt} /></p>}
         <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4 text-xs text-white/70">
           {post.publishedAt && (
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays aria-hidden className="size-3.5" />
-              <time dateTime={post.publishedAt}>{formatDate(post.publishedAt, locale)}</time>
+              <time dateTime={post.publishedAt}><RichText text={formatDate(post.publishedAt, locale)} /></time>
             </span>
           )}
           <span className="inline-flex items-center gap-1.5">
             <Clock aria-hidden className="size-3.5" />
-            {post.readingMinutes} {t.minutes}
+            {post.readingMinutes} <RichText text={t.minutes} />
           </span>
         </p>
       </div>

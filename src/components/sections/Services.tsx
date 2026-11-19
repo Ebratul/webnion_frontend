@@ -5,6 +5,7 @@ import { SECTION_IDS } from '@/lib/site';
 import type { Service } from '@/lib/types';
 import { SectionHeading } from '../ui/SectionHeading';
 import { ServiceCard } from '../ui/ServiceCard';
+import { RichText } from '../ui/RichText';
 
 export const Services = ({ locale, t, services }: { locale: Locale; t: Dictionary['services']; services: Service[] }) => (
   <section id={SECTION_IDS.services} aria-labelledby="services-title" className="section-b">
@@ -21,7 +22,7 @@ export const Services = ({ locale, t, services }: { locale: Locale; t: Dictionar
 
       <div className="mt-8 text-center">
         <Link href={`/${locale}/service`} className="inline-block py-1.5 text-xs font-semibold underline underline-offset-4 transition-colors duration-200 hover:text-accent">
-          {t.seeAll}
+          <RichText text={t.seeAll} />
         </Link>
       </div>
     </div>

@@ -9,6 +9,7 @@ import type { AiPublicConfig } from '@/lib/types';
 import { ChatMarkdown } from './ChatMarkdown';
 import { InquiryCard } from './InquiryCard';
 import { useChat } from './useChat';
+import { RichText, plainText } from '../ui/RichText';
 
 interface ChatWidgetProps {
   locale: Locale;
@@ -88,7 +89,7 @@ export const ChatWidget = ({ locale, t, inquiryErrors, config, endpoint, storage
         onClick={() => (open ? close() : setOpen(true))}
         aria-expanded={open}
         aria-controls={open ? titleId : undefined}
-        aria-label={open ? t.close : t.open}
+        aria-label={plainText(open ? t.close : t.open)}
         className={`fixed right-5 z-40 grid size-14 place-items-center rounded-full border border-white/10 bg-ink/90 shadow-soft transition-transform duration-200 hover:scale-105 ${bottom}`}
       >
         <span className="grid size-10 place-items-center rounded-full bg-primary text-white">{open ? <X aria-hidden className="size-5" /> : <MessageCircle aria-hidden className="size-5" />}</span>
@@ -105,23 +106,23 @@ export const ChatWidget = ({ locale, t, inquiryErrors, config, endpoint, storage
             <span aria-hidden className="grid size-9 place-items-center rounded-full bg-tint text-accent">
               <Bot className="size-4.5" />
             </span>
-            <h2 id={titleId} className="min-w-0 flex-1 truncate text-sm font-semibold">{config.name}</h2>
-            <button type="button" onClick={reset} aria-label={t.reset} title={t.reset} className="grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:bg-tint hover:text-fg">
+            <h2 id={titleId} className="min-w-0 flex-1 truncate text-sm font-semibold"><RichText text={config.name} /></h2>
+            <button type="button" onClick={reset} aria-label={plainText(t.reset)} title={plainText(t.reset)} className="grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:bg-tint hover:text-fg">
               <RotateCcw aria-hidden className="size-4" />
             </button>
-            <button type="button" onClick={close} aria-label={t.close} className="grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:bg-tint hover:text-fg">
+            <button type="button" onClick={close} aria-label={plainText(t.close)} className="grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:bg-tint hover:text-fg">
               <X aria-hidden className="size-4" />
             </button>
           </div>
 
           <div ref={list} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 text-sm leading-relaxed">
-            <div className="max-w-[90%] rounded-2xl rounded-tl-md bg-surface px-3.5 py-2.5">{config.greeting}</div>
+            <div className="max-w-[90%] rounded-2xl rounded-tl-md bg-surface px-3.5 py-2.5"><RichText text={config.greeting} /></div>
             {messages.length === 0 && config.suggestions.length > 0 && (
               <ul className="flex flex-wrap gap-2">
                 {config.suggestions.map((suggestion) => (
                   <li key={suggestion}>
                     <button type="button" onClick={() => void send(suggestion)} className="rounded-full border border-line px-3 py-1.5 text-left text-xs transition-colors duration-200 hover:border-primary hover:text-primary dark:hover:text-accent">
-                      {suggestion}
+                      <RichText text={suggestion} />
                     </button>
                   </li>
                 ))}
@@ -135,27 +136,27 @@ export const ChatWidget = ({ locale, t, inquiryErrors, config, endpoint, storage
               ) : (
                 <div key={index} className="max-w-[92%]">
                   <div className={`break-words rounded-2xl rounded-tl-md px-3.5 py-2.5 ${message.error ? 'border border-red-500/30 bg-red-500/5' : 'bg-surface'}`}>
-                    {message.content ? <ChatMarkdown text={message.content} /> : busy && index === messages.length - 1 ? <span className="text-muted">{t.thinking}</span> : null}
+                    {message.content ? <ChatMarkdown text={message.content} /> : busy && index === messages.length - 1 ? <span className="text-muted"><RichText text={t.thinking} /></span> : null}
                   </div>
                   {message.sources && message.sources.length > 0 && (
                     <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                      <span>{t.sources}:</span>
+                      <span><RichText text={t.sources} />:</span>
                       {message.sources.map((source) => (
-                        <Link key={source.url} href={source.url} className="underline underline-offset-2 transition-colors duration-200 hover:text-primary dark:hover:text-accent">{source.title}</Link>
+                        <Link key={source.url} href={source.url} className="underline underline-offset-2 transition-colors duration-200 hover:text-primary dark:hover:text-accent"><RichText text={source.title} /></Link>
                       ))}
                     </p>
                   )}
                   {message.inquiry?.state === 'open' && <InquiryCard proposal={message.inquiry} locale={locale} t={t} rules={inquiryErrors} onDone={(state) => setInquiryState(index, state)} />}
-                  {message.inquiry?.state === 'sent' && <p className="mt-2 text-xs text-muted">{t.inquirySent}</p>}
+                  {message.inquiry?.state === 'sent' && <p className="mt-2 text-xs text-muted"><RichText text={t.inquirySent} /></p>}
                 </div>
               ),
             )}
-            <p aria-live="polite" className="sr-only">{!busy && last?.role === 'assistant' ? last.content : ''}</p>
+            <p aria-live="polite" className="sr-only"><RichText text={!busy && last?.role === 'assistant' ? last.content : ''} /></p>
           </div>
 
           <form onSubmit={submit} className="border-t border-line bg-surface p-3">
             <div className="flex items-end gap-2">
-              <label htmlFor={`${titleId}-input`} className="sr-only">{t.placeholder}</label>
+              <label htmlFor={`${titleId}-input`} className="sr-only"><RichText text={t.placeholder} /></label>
               <textarea
                 id={`${titleId}-input`}
                 ref={input}
@@ -164,14 +165,14 @@ export const ChatWidget = ({ locale, t, inquiryErrors, config, endpoint, storage
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={onKeyDown}
-                placeholder={t.placeholder}
+                placeholder={plainText(t.placeholder)}
                 className="max-h-28 min-h-11 flex-1 resize-none rounded-2xl border border-line bg-bg px-3.5 py-2.5 text-sm outline-none transition-colors duration-200 placeholder:text-muted focus:border-primary"
               />
-              <button type="submit" disabled={busy || !draft.trim()} aria-label={t.send} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white transition-colors duration-200 hover:bg-primary-hover disabled:opacity-50">
+              <button type="submit" disabled={busy || !draft.trim()} aria-label={plainText(t.send)} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white transition-colors duration-200 hover:bg-primary-hover disabled:opacity-50">
                 <SendHorizontal aria-hidden className="size-4.5" />
               </button>
             </div>
-            <p className="mt-2 text-[0.6875rem] leading-snug text-muted">{t.disclaimer}</p>
+            <p className="mt-2 text-[0.6875rem] leading-snug text-muted"><RichText text={t.disclaimer} /></p>
           </form>
         </section>
       )}

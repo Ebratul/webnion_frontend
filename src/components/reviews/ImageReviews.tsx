@@ -9,6 +9,7 @@ import { formatNumber } from '@/lib/format';
 import type { Testimonial } from '@/lib/types';
 import { ShowMoreGrid } from '../ui/ShowMoreGrid';
 import { ReviewIdentity } from './ReviewIdentity';
+import { RichText, plainText } from '../ui/RichText';
 
 interface ImageReviewsProps {
   items: Testimonial[];
@@ -74,7 +75,7 @@ export const ImageReviews = ({ items, t, a11y, locale }: ImageReviewsProps) => {
               <button
                 type="button"
                 onClick={(event) => open(at, event.currentTarget)}
-                aria-label={`${t.viewFull}: ${item.name}`}
+                aria-label={plainText(`${t.viewFull}: ${item.name}`)}
                 className="group/shot relative block aspect-[4/5] w-full overflow-hidden rounded-3xl border border-transparent bg-surface-2 transition-colors duration-300 hover:border-primary/40 focus-visible:border-primary/40"
               >
                 <Image src={item.image} alt="" fill sizes="(min-width: 1024px) 280px, (min-width: 768px) 30vw, 46vw" className="object-cover object-top" />
@@ -97,7 +98,7 @@ export const ImageReviews = ({ items, t, a11y, locale }: ImageReviewsProps) => {
           opener.current?.focus({ preventScroll: true });
         }}
         onKeyDown={onKeyDown}
-        aria-label={current ? `${t.viewFull}: ${current.name}` : t.viewFull}
+        aria-label={plainText(current ? `${t.viewFull}: ${current.name}` : t.viewFull)}
         className="review-viewer m-auto w-[min(32rem,calc(94vw/var(--page-zoom)))] overflow-hidden rounded-3xl bg-transparent text-fg backdrop:bg-black/80"
       >
         {current && index !== null && (
@@ -105,7 +106,7 @@ export const ImageReviews = ({ items, t, a11y, locale }: ImageReviewsProps) => {
             <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
               <ReviewIdentity item={current} />
               <form method="dialog">
-                <button type="submit" aria-label={a11y.close} className={iconButton}>
+                <button type="submit" aria-label={plainText(a11y.close)} className={iconButton}>
                   <X aria-hidden className="size-5" />
                 </button>
               </form>
@@ -115,7 +116,7 @@ export const ImageReviews = ({ items, t, a11y, locale }: ImageReviewsProps) => {
             <div
               ref={scroller}
               tabIndex={0}
-              aria-label={current.name}
+              aria-label={plainText(current.name)}
               onTouchStart={onTouchStart}
               onTouchEnd={onTouchEnd}
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
@@ -125,13 +126,13 @@ export const ImageReviews = ({ items, t, a11y, locale }: ImageReviewsProps) => {
 
             {many && (
               <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
-                <button type="button" onClick={() => go(-1)} aria-label={a11y.previous} className={iconButton}>
+                <button type="button" onClick={() => go(-1)} aria-label={plainText(a11y.previous)} className={iconButton}>
                   <ChevronLeft aria-hidden className="size-5" />
                 </button>
                 <p aria-live="polite" className="text-sm tabular-nums text-muted">
-                  {t.counter.replace('{current}', formatNumber(index + 1, locale)).replace('{total}', formatNumber(items.length, locale))}
+                  <RichText text={t.counter.replace('{current}', formatNumber(index + 1, locale)).replace('{total}', formatNumber(items.length, locale))} />
                 </p>
-                <button type="button" onClick={() => go(1)} aria-label={a11y.next} className={iconButton}>
+                <button type="button" onClick={() => go(1)} aria-label={plainText(a11y.next)} className={iconButton}>
                   <ChevronRight aria-hidden className="size-5" />
                 </button>
               </div>

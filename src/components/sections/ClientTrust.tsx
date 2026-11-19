@@ -4,6 +4,7 @@ import type { Dictionary } from '@/i18n';
 import type { ClientLogo, Project } from '@/lib/types';
 import { DraggableMarquee } from '../ui/DraggableMarquee';
 import { ProjectMosaic } from './ProjectMosaic';
+import { RichText, plainText } from '../ui/RichText';
 
 interface ClientTrustProps {
   locale: Locale;
@@ -26,13 +27,13 @@ const LogoList = ({ clients, hidden }: { clients: ClientLogo[]; hidden?: boolean
 );
 
 export const ClientTrust = ({ locale, t, projects, clients }: ClientTrustProps) => (
-  <section aria-label={t.label}>
+  <section aria-label={plainText(t.label)}>
     {projects.length > 0 && <ProjectMosaic locale={locale} projects={projects} />}
 
     {clients.length > 0 && (
       <div className="section-y">
         <div className="container-page text-center">
-          <h2 className="inline-block rounded-full border border-line px-6 py-1.5 text-sm font-medium tracking-normal">{t.label}</h2>
+          <h2 className="inline-block rounded-full border border-line px-6 py-1.5 text-sm font-medium tracking-normal"><RichText text={t.label} /></h2>
         </div>
         <DraggableMarquee className="mt-8">
           <div className="marquee-wrap fade-edges overflow-hidden">

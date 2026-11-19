@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LOCALE_COOKIE, type Locale } from '@/i18n/config';
+import { RichText } from '../ui/RichText';
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
@@ -23,7 +24,7 @@ export const LanguageSwitch = ({ locale, text, label }: { locale: Locale; text: 
       }}
       className="inline-flex h-9 items-center rounded-full px-3 text-sm font-medium sm:h-10 sm:px-4 bg-primary text-white transition-colors duration-200 hover:bg-primary-hover"
     >
-      {text}
+      <RichText text={text} />
     </Link>
   );
 };

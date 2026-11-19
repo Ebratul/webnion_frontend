@@ -5,7 +5,7 @@ import { getDictionary } from '@/i18n';
 import { REVALIDATE_SECONDS } from './api';
 import { DEFAULT_TAKA_PRICES, type TakaPrices } from './format';
 import { buildContact, DEFAULT_BRAND, DEFAULT_CONTACT, DEFAULT_IMAGES } from './site';
-import { defaultCompanyLinks, defaultNavigation, localizeLinks, withCurrentPaths, withNewPages, type NavigationSettings } from './navigation';
+import { defaultNavigation, localizeLinks, withCurrentPaths, withSavedUpdates, type NavigationSettings } from './navigation';
 import { DEFAULT_PRICING_PAGE, localizePricingPage, type PricingPageSettings } from './pricingPage';
 import { applyTextOverrides, type TextOverrides } from './siteText';
 
@@ -76,8 +76,7 @@ export const getNavigationSettings = cache(async (): Promise<NavigationSettings>
   const contact = { ...DEFAULT_CONTACT, ...settings.contact };
   const saved = settings.navigation && withCurrentPaths(settings.navigation);
   if (!saved) return defaultNavigation(en, bn, contact);
-  // Menus saved before the Company column existed get its default links, and pages added since then get their link once
-  return withNewPages({ ...saved, footerCompany: saved.footerCompany ?? defaultCompanyLinks(en, bn, contact) }, en, bn);
+  return withSavedUpdates(saved, en, bn, contact);
 });
 
 export const getNavigation = cache(async (locale: Locale) => {

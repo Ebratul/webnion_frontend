@@ -12,7 +12,7 @@ import {
   type LocalizedValue,
 } from '@/lib/admin/resources';
 import { ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
-import { BlocksField, FeaturesField, ImageField, LocalizedField, VideoField, inputClass, labelClass } from './fields';
+import { BlocksField, FeaturesField, FormatPreview, ImageField, LocalizedField, VideoField, inputClass, labelClass } from './fields';
 import { cardClass, cardPadding, SaveBar } from './ui';
 
 type Row = Record<string, unknown>;
@@ -126,7 +126,12 @@ export const ResourceForm = ({ resourceKey, row, nextSortOrder }: ResourceFormPr
       case 'video':
         return <VideoField id={id} value={text} onChange={onText} />;
       case 'textarea':
-        return <textarea id={id} rows={4} value={text} onChange={(event) => onText(event.target.value)} className={inputClass} />;
+        return (
+          <>
+            <textarea id={id} rows={4} value={text} onChange={(event) => onText(event.target.value)} className={inputClass} />
+            <FormatPreview value={text} />
+          </>
+        );
       case 'select':
         return (
           <select id={id} value={text} onChange={(event) => onText(event.target.value)} className={inputClass}>

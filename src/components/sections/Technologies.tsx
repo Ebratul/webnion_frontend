@@ -3,6 +3,7 @@ import type { Dictionary } from '@/i18n';
 import type { Technology } from '@/lib/types';
 import { DraggableMarquee } from '../ui/DraggableMarquee';
 import { SectionHeading } from '../ui/SectionHeading';
+import { RichText } from '../ui/RichText';
 
 const TechList = ({ items, hidden }: { items: Technology[]; hidden?: boolean }) => (
   // The second copy exists only to make the loop seamless, so screen readers skip it
@@ -13,8 +14,8 @@ const TechList = ({ items, hidden }: { items: Technology[]; hidden?: boolean }) 
           <Image src={item.logo} alt="" width={44} height={44} sizes="44px" draggable={false} className="size-full object-contain p-0.5" />
         </span>
         <span className="min-w-0">
-          <span translate="no" className="block text-sm font-semibold">{item.name}</span>
-          <span className="mt-1 block text-xs leading-relaxed text-muted">{item.description}</span>
+          <span translate="no" className="block text-sm font-semibold"><RichText text={item.name} /></span>
+          <span className="mt-1 block text-xs leading-relaxed text-muted"><RichText text={item.description} /></span>
         </span>
       </li>
     ))}

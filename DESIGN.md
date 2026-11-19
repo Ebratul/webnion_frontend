@@ -22,20 +22,26 @@ Section backgrounds follow the client's reference images, and the site opens in 
 
 Fixed to the top of the screen, with a spacer holding its place in the page. Keep it `fixed`, not `sticky`: the owner saw the sticky header slip up and get cut off while scrolling.
 
-Below 1280px the menu button opens a panel that slides in from the right (`menu-drawer` in globals.css) over a dimmed page:
-logo and close button on top, the links with a small arrow, the current page marked with a purple bar, and the meeting
-button at the foot. The links rise in one after another. The page underneath does not scroll; Escape, a tap on the dimmed
+Below 1280px the menu button opens a panel that slides in from the right (`menu-drawer` in globals.css) over a dimmed,
+slightly blurred page. It has a rounded inner edge and a soft glow of the brand colour behind its top corner. Logo and a
+round close button on top, then a small "Menu" label and the links in large type, each numbered (01, 02…, Bangla digits in
+Bangla) with a hairline between them and a small arrow; the current page is purple with a dot instead of the arrow. At the
+foot, kept within the thumb's reach: "Get in touch" with the email, phone and up to three social icons, then the meeting
+button in the same pill-with-black-circle style as the desktop button. The label, links and foot rise in one after another.
+Letter-spaced capitals are English only, as spacing breaks up Bengali letters. The page underneath does not scroll; Escape, a tap on the dimmed
 page or a link closes it, and focus returns to the menu button. With reduced motion the panel appears without sliding.
 
 ## Footer
 
 Phones: the about text across the top, Quick Links and Company side by side, then Services across the width. From 1024px,
-four columns.
+four columns. The Company column keeps to four links (the brand, Insights, the team, the privacy policy); policy pages are
+linked along the bottom line instead.
 
 ## Homepage hero
 
 Follows the client's reference: charcoal `#1E1E1E` with a faint warm glow in two corners in dark mode, and a cream gradient from
-`#FFF3E9` in light mode. One primary button and a two-line subtitle. The header sits on the hero's background until the page scrolls.
+`#FFF3E9` in light mode. One primary button and a short description: one centred paragraph, at most 42rem wide, with its lines evened out
+(`text-wrap: balance`), so a long description reads as two or three lines of similar length, never one very wide line. The header sits on the hero's background until the page scrolls.
 
 **By default the hero has no image**, only the gradient above: the owner wants it simple. Admins can upload a background under **Hero Background**; the first visible one is shown, under a veil in the theme's colour (`.hero-media::after`), thicker behind the heading and solid at the foot so the image fades into the page, drifting very slowly. Hiding or deleting every background brings the gradient back.
 

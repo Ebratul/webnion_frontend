@@ -4,6 +4,7 @@ import { ArrowDown } from 'lucide-react';
 import { Children, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Locale } from '@/i18n/config';
 import { formatNumber } from '@/lib/format';
+import { RichText } from './RichText';
 
 interface ShowMoreGridProps {
   children: ReactNode;
@@ -67,14 +68,14 @@ export const ShowMoreGrid = ({ children, className, step = 12, moreLabel, status
               className="group/more relative inline-flex min-h-11 items-center gap-2 px-2 text-[0.9375rem] font-semibold tracking-wide transition-colors duration-300 hover:text-accent focus-visible:text-accent"
             >
               <span className="relative">
-                {moreLabel}
+                <RichText text={moreLabel} />
                 <span aria-hidden className="absolute inset-x-0 -bottom-1 h-px origin-left scale-x-0 bg-current transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/more:scale-x-100 group-focus-visible/more:scale-x-100" />
               </span>
               <ArrowDown aria-hidden className="see-more-arrow size-4" />
             </button>
           )}
           <p aria-live="polite" className="text-xs tabular-nums text-muted">
-            {statusLabel.replace('{shown}', formatNumber(shown, locale)).replace('{total}', formatNumber(total, locale))}
+            <RichText text={statusLabel.replace('{shown}', formatNumber(shown, locale)).replace('{total}', formatNumber(total, locale))} />
           </p>
         </div>
       )}

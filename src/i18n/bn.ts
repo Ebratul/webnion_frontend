@@ -34,6 +34,8 @@ export const bn: Dictionary = {
     cta: 'মিটিং শিডিউল করুন',
     switchLanguage: 'English',
     switchLanguageLabel: 'View in English',
+    menu: 'মেনু',
+    getInTouch: 'যোগাযোগ করুন',
   },
   hero: {
     eyebrow: 'প্রযুক্তির সাথে ব্যবসার প্রবৃদ্ধির সংযোগ।',

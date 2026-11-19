@@ -8,6 +8,7 @@ import type { Locale } from '@/i18n/config';
 import type { Testimonial } from '@/lib/types';
 import { ShowMoreGrid } from '../ui/ShowMoreGrid';
 import { ReviewIdentity } from './ReviewIdentity';
+import { RichText, plainText } from '../ui/RichText';
 
 interface VideoReviewsProps {
   items: Testimonial[];
@@ -38,10 +39,10 @@ const VideoCard = ({ item, t, unsupported }: { item: Testimonial; t: Dictionary[
       <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-transparent bg-surface-2 transition-colors duration-300 hover:border-primary/40 sm:aspect-[3/4]">
         {playing && item.videoUrl ? (
           <video ref={video} src={item.videoUrl} poster={item.image} controls autoPlay playsInline className="size-full bg-black object-contain">
-            {unsupported}
+            <RichText text={unsupported} />
           </video>
         ) : (
-          <button type="button" onClick={() => setPlaying(true)} aria-label={`${t.play}: ${item.name}`} className="group/play relative block size-full">
+          <button type="button" onClick={() => setPlaying(true)} aria-label={plainText(`${t.play}: ${item.name}`)} className="group/play relative block size-full">
             <Image src={item.image} alt="" fill sizes="(min-width: 1280px) 300px, (min-width: 1024px) 380px, (min-width: 640px) 46vw, 92vw" className="object-cover object-top" />
             <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
             <span aria-hidden className="review-play absolute left-1/2 top-1/2 grid size-[4.5rem] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white transition-colors duration-300 group-hover/play:bg-primary group-focus-visible/play:bg-primary lg:bg-white/20 lg:backdrop-blur-md">

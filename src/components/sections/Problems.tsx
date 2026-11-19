@@ -5,6 +5,7 @@ import { SECTION_IDS } from '@/lib/site';
 import { getSiteImages } from '@/lib/siteSettings';
 import { LineReveal } from '../ui/LineReveal';
 import { LineText } from '../ui/LineText';
+import { RichText } from '../ui/RichText';
 
 // The picture is set under Contact & Links in the admin panel. Any shape works: it is cropped to 3:2.
 export const Problems = async ({ t }: { t: Dictionary['problems'] }) => {
@@ -32,7 +33,7 @@ export const Problems = async ({ t }: { t: Dictionary['problems'] }) => {
                 className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gradient-to-b from-primary-hover to-primary px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_var(--primary)] transition-[filter] duration-200 hover:brightness-110"
               >
                 <Zap aria-hidden className="size-4 fill-current" />
-                {t.cta}
+                <RichText text={t.cta} />
               </a>
             </div>
           </LineReveal>
