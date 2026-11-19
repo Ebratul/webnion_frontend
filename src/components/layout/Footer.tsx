@@ -52,8 +52,9 @@ export const Footer = ({ locale, t, nav, label, contact, brand, navigation, page
   return (
     <footer className="site-footer border-t border-line bg-[#faf2e6] dark:bg-surface">
       <div className="container-page">
-        <div className="grid gap-10 pt-14 pb-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.8fr_0.85fr_1.1fr] lg:gap-x-10 xl:gap-x-12">
-          <div className="sm:col-span-2 lg:col-span-1">
+        {/* Phones: the about text across the top, Quick Links and Company side by side, then Services across. Desktop: four columns. */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 pt-14 pb-10 lg:grid-cols-[1.5fr_0.8fr_0.85fr_1.1fr] lg:gap-x-10 xl:gap-x-12">
+          <div className="col-span-2 lg:col-span-1">
             <Logo locale={locale} brand={brand} />
             <p className={`mt-5 max-w-xs text-sm ${textClass}`}>{t.about}</p>
             <ul className="mt-6 flex gap-2.5">
@@ -89,7 +90,7 @@ export const Footer = ({ locale, t, nav, label, contact, brand, navigation, page
             </nav>
           )}
 
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <h2 className={headingClass}>{t.services}</h2>
             <ul className="mt-5 space-y-2.5">
               {navigation.footerServices.map((link) => <li key={`${link.href}-${link.label}`}><FooterLink link={link} /></li>)}

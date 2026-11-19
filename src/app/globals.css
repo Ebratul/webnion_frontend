@@ -855,6 +855,43 @@
   }
 }
 
+/* Phone menu: a panel slides in from the right over a dimmed page, and its links follow one after another. While closed it
+   stays in place off screen, hidden, so it can slide out again; visibility waits for the slide to finish. Tailwind 4's
+   translate-x-* set the translate property, not transform, so that is what moves. */
+.menu-drawer {
+  transition:
+    translate 420ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s linear 420ms;
+}
+
+.menu-drawer[data-open] {
+  transition:
+    translate 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-drawer[data-open] .menu-item {
+    animation: menu-item-in 560ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(140ms + var(--item, 0) * 45ms);
+  }
+}
+
+/* Without motion the panel appears in place instead of sliding */
+@media (prefers-reduced-motion: reduce) {
+  .menu-drawer,
+  .menu-drawer[data-open] {
+    transition: visibility 0s;
+  }
+}
+
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
 /* Admin search: the box drops in softly when it opens */
 @media (prefers-reduced-motion: no-preference) {
   .admin-search[open] {

@@ -22,6 +22,16 @@ Section backgrounds follow the client's reference images, and the site opens in 
 
 Fixed to the top of the screen, with a spacer holding its place in the page. Keep it `fixed`, not `sticky`: the owner saw the sticky header slip up and get cut off while scrolling.
 
+Below 1280px the menu button opens a panel that slides in from the right (`menu-drawer` in globals.css) over a dimmed page:
+logo and close button on top, the links with a small arrow, the current page marked with a purple bar, and the meeting
+button at the foot. The links rise in one after another. The page underneath does not scroll; Escape, a tap on the dimmed
+page or a link closes it, and focus returns to the menu button. With reduced motion the panel appears without sliding.
+
+## Footer
+
+Phones: the about text across the top, Quick Links and Company side by side, then Services across the width. From 1024px,
+four columns.
+
 ## Homepage hero
 
 Follows the client's reference: charcoal `#1E1E1E` with a faint warm glow in two corners in dark mode, and a cream gradient from
