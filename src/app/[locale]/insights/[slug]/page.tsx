@@ -11,7 +11,7 @@ import { isLocale } from '@/i18n/config';
 import { getBlogPost } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { SITE_URL } from '@/lib/site';
-import { getBrand, getSiteDictionary } from '@/lib/siteSettings';
+import { getBrand, getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
@@ -32,7 +32,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(title),
     description: plainText(description),
-    alternates: { canonical: `/${locale}${path}`, languages: { en: `/en${path}`, bn: `/bn${path}`, 'x-default': `/en${path}` } },
+    alternates: await pageAlternates(locale, path),
     openGraph: {
       title: plainText(title),
       description: plainText(description),

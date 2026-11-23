@@ -7,7 +7,7 @@ import { PricingPlans } from '@/components/sections/Pricing';
 import { PricingExtras } from '@/components/sections/PricingExtras';
 import { isLocale } from '@/i18n/config';
 import { getHomeData } from '@/lib/api';
-import { getBrand, getOptions, getPricingPage, getSiteDictionary } from '@/lib/siteSettings';
+import { getBrand, getOptions, getPricingPage, getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
@@ -23,7 +23,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(title),
     description: plainText(t.subtitle),
-    alternates: { canonical: `/${locale}/pricing`, languages: { en: '/en/pricing', bn: '/bn/pricing', 'x-default': '/en/pricing' } },
+    alternates: await pageAlternates(locale, '/pricing'),
     openGraph: { title: plainText(title), description: plainText(t.subtitle), url: `/${locale}/pricing`, siteName: brand.siteName, type: 'website' },
   };
 };

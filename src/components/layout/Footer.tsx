@@ -1,4 +1,4 @@
-import { Mail, MapPin, Phone, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Mail, MapPin, Phone, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Locale } from '@/i18n/config';
@@ -73,6 +73,18 @@ export const Footer = ({ locale, t, nav, label, contact, brand, navigation, page
                 </li>
               ))}
             </ul>
+            {/* The registered business: a quiet badge under the social links, set under Contact & Links */}
+            {contact.tradeLicense && (
+              <p className="mt-6 inline-flex max-w-full items-center gap-2.5 rounded-full border border-line bg-fg/[0.03] py-1.5 pl-2 pr-4 text-xs dark:bg-white/[0.03]">
+                <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-tint text-accent">
+                  <BadgeCheck className="size-3.5" />
+                </span>
+                <span className={`min-w-0 ${textClass}`}>
+                  <RichText text={t.tradeLicense} />{' '}
+                  <span translate="no" className="font-semibold tabular-nums text-fg [overflow-wrap:anywhere] [&:lang(en)]:tracking-[0.02em]">{contact.tradeLicense}</span>
+                </span>
+              </p>
+            )}
           </div>
 
           <nav aria-label={plainText(label)}>

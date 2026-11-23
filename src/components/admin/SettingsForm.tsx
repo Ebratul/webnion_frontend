@@ -24,6 +24,13 @@ const CONTACT_SECTIONS: { title: string; description: string; fields: { name: ke
     ],
   },
   {
+    title: 'Business Details',
+    description: 'Shown in the footer, under the company description.',
+    fields: [
+      { name: 'tradeLicense', label: 'Trade License number', hint: 'For example 20266916394000061. Leave empty to hide it.' },
+    ],
+  },
+  {
     title: 'Privacy Policy',
     description: 'The page the footer links to. Social links are under Menu & Footer.',
     fields: [

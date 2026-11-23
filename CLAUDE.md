@@ -31,7 +31,8 @@ src/app/[locale]/[page]    Custom pages from Website → Pages (Privacy Policy, 
                         footer are linked in its bottom line; the Contact & Links privacy link shows until a privacy page exists
 src/app/admin           Admin panel with its own root layout. Screens are built from lib/admin/resources.ts
 src/app/api/admin       Login, logout and a proxy that adds the token from an httpOnly cookie to API calls
-src/proxy.ts            Redirects / to /en or /bn using the cookie, then Accept-Language. Gates /admin
+src/proxy.ts            Redirects / to /en or /bn using the cookie, then Accept-Language. Sends a page shown in one language only to
+                        that language (Website → Languages, cached 30 seconds). Gates /admin
 src/i18n                Dictionaries. bn.ts is typed against en.ts, so missing keys fail typecheck
 src/components/layout   Header, Footer, ThemeToggle, LanguageSwitch, WhatsAppButton
 src/components/sections One file per homepage section, plus client parts (carousel, tabs, form)
@@ -86,6 +87,12 @@ src/lib                 API client, types, formatters and contact details
   only ever feed those plain places. Record forms show the same preview (`FormatPreview` in `components/admin/fields.tsx`).
 - Saved menus are updated once by `withSavedUpdates` in `lib/navigation.ts` (new pages, and a one-time reset of the footer's
   Company column to its four links), each change noted in `offered` so later edits in Menu & Footer are kept.
+- Page languages (`lib/pageLanguages.ts`, admin screen Website → Languages): each page is Bangla only, English only or both.
+  A list page and its detail pages share one setting (`LANGUAGE_PAGES`); custom pages are `page:<slug>`. The proxy redirects
+  the other language's address, the header hides the language button, and `pageAlternates` (every `generateMetadata`) and
+  the sitemap list only the page's languages. A new public page needs an entry in `LANGUAGE_PAGES` and `pageAlternates`.
+- The trade license number (`contact.tradeLicense`, Contact & Links → Business Details) shows as a badge in the footer's
+  brand column; empty hides it.
 - The inquiry form lives in a dialog (`InquiryDialog`). Links that preselect a service use `ServiceLink`, which opens it.
 
 ## Git

@@ -1,37 +1,43 @@
 import type { MetadataRoute } from 'next';
-import { LOCALES } from '@/i18n/config';
 import { getBlogPosts, getCustomPages, getHomeData } from '@/lib/api';
+import { localesForPath, type PageLanguages } from '@/lib/pageLanguages';
 import { SITE_URL } from '@/lib/site';
+import { getPageLanguages } from '@/lib/siteSettings';
 
-const entriesFor = (path: string, priority: number): MetadataRoute.Sitemap =>
-  LOCALES.map((locale) => ({
+// Only the languages each page is shown in (Website → Languages), so search engines are never sent to a redirect
+const entriesFor = (languages: PageLanguages, path: string, priority: number): MetadataRoute.Sitemap => {
+  const locales = localesForPath(languages, path);
+  return locales.map((locale) => ({
     url: `${SITE_URL}/${locale}${path}`,
     changeFrequency: 'weekly',
     priority,
-    alternates: { languages: { en: `${SITE_URL}/en${path}`, bn: `${SITE_URL}/bn${path}` } },
+    alternates: { languages: Object.fromEntries(locales.map((code) => [code, `${SITE_URL}/${code}${path}`])) },
   }));
+};
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const languages = await getPageLanguages().catch(() => ({}));
+  const entries = (path: string, priority: number) => entriesFor(languages, path, priority);
   const { services, projects, caseStudies } = await getHomeData('en');
   // A sitemap without the blog is better than none when the API is down
   const posts = await getBlogPosts('en').catch(() => []);
   const pages = await getCustomPages('en');
 
   return [
-    ...entriesFor('', 1),
-    ...entriesFor('/service', 0.8),
-    ...entriesFor('/project', 0.8),
-    ...entriesFor('/products', 0.8),
-    ...entriesFor('/contact', 0.8),
-    ...entriesFor('/case-studies', 0.8),
-    ...entriesFor('/reviews', 0.8),
-    ...entriesFor('/team', 0.8),
-    ...entriesFor('/insights', 0.8),
-    ...entriesFor('/pricing', 0.8),
-    ...services.flatMap((service) => entriesFor(`/services/${service.slug}`, 0.7)),
-    ...projects.flatMap((project) => entriesFor(`/project/${project.slug}`, 0.7)),
-    ...caseStudies.flatMap((study) => entriesFor(`/case-studies/${study.slug}`, 0.7)),
-    ...pages.flatMap((page) => entriesFor(`/${page.slug}`, 0.4).map((entry) => ({ ...entry, lastModified: page.updatedAt }))),
-    ...posts.flatMap((post) => entriesFor(`/insights/${post.slug}`, 0.7).map((entry) => ({ ...entry, ...(post.publishedAt ? { lastModified: post.publishedAt } : {}) }))),
+    ...entries('', 1),
+    ...entries('/service', 0.8),
+    ...entries('/project', 0.8),
+    ...entries('/products', 0.8),
+    ...entries('/contact', 0.8),
+    ...entries('/case-studies', 0.8),
+    ...entries('/reviews', 0.8),
+    ...entries('/team', 0.8),
+    ...entries('/insights', 0.8),
+    ...entries('/pricing', 0.8),
+    ...services.flatMap((service) => entries(`/services/${service.slug}`, 0.7)),
+    ...projects.flatMap((project) => entries(`/project/${project.slug}`, 0.7)),
+    ...caseStudies.flatMap((study) => entries(`/case-studies/${study.slug}`, 0.7)),
+    ...pages.flatMap((page) => entries(`/${page.slug}`, 0.4).map((entry) => ({ ...entry, lastModified: page.updatedAt }))),
+    ...posts.flatMap((post) => entries(`/insights/${post.slug}`, 0.7).map((entry) => ({ ...entry, ...(post.publishedAt ? { lastModified: post.publishedAt } : {}) }))),
   ];
 }

@@ -9,7 +9,7 @@ import { ProjectCard } from '@/components/ui/ProjectCard';
 import { isLocale } from '@/i18n/config';
 import { getHomeData } from '@/lib/api';
 import { isProjectType, PROJECT_TYPES, projectType } from '@/lib/projectTypes';
-import { getSiteDictionary } from '@/lib/siteSettings';
+import { getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 type PageProps = {
@@ -27,7 +27,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(t.metaTitle),
     description: plainText(t.subtitle),
-    alternates: { canonical: `/${locale}/project`, languages: { en: '/en/project', bn: '/bn/project', 'x-default': '/en/project' } },
+    alternates: await pageAlternates(locale, '/project'),
     openGraph: { title: plainText(t.metaTitle), description: plainText(t.subtitle), url: `/${locale}/project`, siteName: 'Webnion', type: 'website' },
   };
 };

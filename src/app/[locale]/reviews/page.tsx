@@ -9,7 +9,7 @@ import { RatingSummary } from '@/components/sections/RatingSummary';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { isLocale } from '@/i18n/config';
 import { getHomeData } from '@/lib/api';
-import { getBrand, getSiteDictionary } from '@/lib/siteSettings';
+import { getBrand, getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
@@ -25,7 +25,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(title),
     description: plainText(t.subtitle),
-    alternates: { canonical: `/${locale}/reviews`, languages: { en: '/en/reviews', bn: '/bn/reviews', 'x-default': '/en/reviews' } },
+    alternates: await pageAlternates(locale, '/reviews'),
     openGraph: { title: plainText(title), description: plainText(t.subtitle), url: `/${locale}/reviews`, siteName: brand.siteName, type: 'website' },
   };
 };

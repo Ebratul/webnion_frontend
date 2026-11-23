@@ -11,7 +11,7 @@ import { getProducts } from '@/lib/api';
 import { formatNumber, formatPrice, localPrice } from '@/lib/format';
 import { SECTION_IDS, sectionHref } from '@/lib/site';
 import type { Product } from '@/lib/types';
-import { getContact, getOptions, getSiteDictionary } from '@/lib/siteSettings';
+import { getContact, getOptions, getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 type Filters = { q?: string; type?: string; category?: string; pricing?: string; sort?: string };
@@ -32,7 +32,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(t.metaTitle),
     description: plainText(t.subtitle),
-    alternates: { canonical: `/${locale}/products`, languages: { en: '/en/products', bn: '/bn/products', 'x-default': '/en/products' } },
+    alternates: await pageAlternates(locale, '/products'),
     openGraph: { title: plainText(t.metaTitle), description: plainText(t.subtitle), url: `/${locale}/products`, siteName: 'Webnion', type: 'website' },
   };
 };

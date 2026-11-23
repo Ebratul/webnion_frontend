@@ -10,6 +10,8 @@ export const DEFAULT_CONTACT = {
   facebook: 'https://www.facebook.com/meetwebnion',
   instagram: 'https://www.instagram.com/meetwebnion/',
   privacy: 'https://webnion.com/p/privacy-policy',
+  // Shown in the footer; empty hides it
+  tradeLicense: '20266916394000061',
 };
 
 export const DEFAULT_IMAGES = {

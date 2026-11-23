@@ -7,7 +7,7 @@ import { BlogCard } from '@/components/ui/BlogCard';
 import { ShowMoreGrid } from '@/components/ui/ShowMoreGrid';
 import { isLocale } from '@/i18n/config';
 import { getBlogPosts } from '@/lib/api';
-import { getBrand, getSiteDictionary } from '@/lib/siteSettings';
+import { getBrand, getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
@@ -25,7 +25,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(title),
     description: plainText(t.subtitle),
-    alternates: { canonical: `/${locale}/insights`, languages: { en: '/en/insights', bn: '/bn/insights', 'x-default': '/en/insights' } },
+    alternates: await pageAlternates(locale, '/insights'),
     openGraph: { title: plainText(title), description: plainText(t.subtitle), url: `/${locale}/insights`, siteName: brand.siteName, type: 'website' },
   };
 };

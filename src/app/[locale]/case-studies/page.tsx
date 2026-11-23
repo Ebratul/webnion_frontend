@@ -12,7 +12,7 @@ import { coverCardBodyClass, imageCardClass } from '@/components/ui/imageCard';
 import { isLocale } from '@/i18n/config';
 import { getCaseStudies } from '@/lib/api';
 import { formatDayMonth } from '@/lib/format';
-import { getSiteDictionary } from '@/lib/siteSettings';
+import { getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 type PageProps = {
@@ -28,7 +28,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(t.metaTitle),
     description: plainText(t.subtitle),
-    alternates: { canonical: `/${locale}/case-studies`, languages: { en: '/en/case-studies', bn: '/bn/case-studies', 'x-default': '/en/case-studies' } },
+    alternates: await pageAlternates(locale, '/case-studies'),
     openGraph: { title: plainText(t.metaTitle), description: plainText(t.subtitle), url: `/${locale}/case-studies`, siteName: 'Webnion', type: 'website' },
   };
 };

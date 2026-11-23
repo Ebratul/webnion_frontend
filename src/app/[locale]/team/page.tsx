@@ -6,7 +6,7 @@ import { PageShell } from '@/components/layout/PageShell';
 import { isLocale } from '@/i18n/config';
 import { getHomeData } from '@/lib/api';
 import type { TeamMember } from '@/lib/types';
-import { getSiteDictionary } from '@/lib/siteSettings';
+import { getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
@@ -21,7 +21,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(t.metaTitle),
     description: plainText(t.subtitle),
-    alternates: { canonical: `/${locale}/team`, languages: { en: '/en/team', bn: '/bn/team', 'x-default': '/en/team' } },
+    alternates: await pageAlternates(locale, '/team'),
     openGraph: { title: plainText(t.metaTitle), description: plainText(t.subtitle), url: `/${locale}/team`, siteName: 'Webnion', type: 'website' },
   };
 };

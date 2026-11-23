@@ -36,7 +36,8 @@ page or a link closes it, and focus returns to the menu button. With reduced mot
 
 Phones: the about text across the top, Quick Links and Company side by side, then Services across the width. From 1024px,
 four columns. The Company column keeps to four links (the brand, Insights, the team, the privacy policy); policy pages are
-linked along the bottom line instead.
+linked along the bottom line instead. Under the social links, a quiet pill shows the trade license number: a check badge
+in the brand tint, the label in the footer's text colour and the number in semibold figures.
 
 ## Homepage hero
 

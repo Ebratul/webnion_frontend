@@ -8,7 +8,7 @@ import { ContactForm } from '@/components/sections/ContactForm';
 import { LineReveal } from '@/components/ui/LineReveal';
 import { LineText } from '@/components/ui/LineText';
 import { isLocale } from '@/i18n/config';
-import { getContact, getSiteDictionary } from '@/lib/siteSettings';
+import { getContact, getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 const FORM_ID = 'project-form';
@@ -31,7 +31,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(t.metaTitle),
     description: plainText(t.subtitle),
-    alternates: { canonical: `/${locale}/contact`, languages: { en: '/en/contact', bn: '/bn/contact', 'x-default': '/en/contact' } },
+    alternates: await pageAlternates(locale, '/contact'),
     openGraph: { title: plainText(t.metaTitle), description: plainText(t.subtitle), url: `/${locale}/contact`, siteName: 'Webnion', type: 'website' },
   };
 };

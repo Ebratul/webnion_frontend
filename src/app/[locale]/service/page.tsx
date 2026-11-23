@@ -5,7 +5,7 @@ import { PageShell } from '@/components/layout/PageShell';
 import { ServiceCard } from '@/components/ui/ServiceCard';
 import { isLocale } from '@/i18n/config';
 import { getHomeData } from '@/lib/api';
-import { getSiteDictionary } from '@/lib/siteSettings';
+import { getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
@@ -20,7 +20,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(t.metaTitle),
     description: plainText(t.subtitle),
-    alternates: { canonical: `/${locale}/service`, languages: { en: '/en/service', bn: '/bn/service', 'x-default': '/en/service' } },
+    alternates: await pageAlternates(locale, '/service'),
     openGraph: { title: plainText(t.metaTitle), description: plainText(t.subtitle), url: `/${locale}/service`, siteName: 'Webnion', type: 'website' },
   };
 };

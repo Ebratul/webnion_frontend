@@ -399,6 +399,7 @@ export const bn: Dictionary = {
     services: 'সার্ভিস',
     contact: 'যোগাযোগ',
     privacy: 'প্রাইভেসি পলিসি',
+    tradeLicense: 'ট্রেড লাইসেন্স নং',
     italy: 'ইতালি',
     italyAddress: 'Via Benedetto Bordoni, 24, 00176 Roma RM, Italy',
     bangladesh: 'বাংলাদেশ',

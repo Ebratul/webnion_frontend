@@ -7,7 +7,7 @@ import { fontClasses } from '@/lib/fonts';
 import { SITE_URL } from '@/lib/site';
 import '../globals.css';
 import { BrandStyle } from '@/components/layout/BrandStyle';
-import { getBrand, getSiteDictionary } from '@/lib/siteSettings';
+import { getBrand, getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { plainText } from '@/components/ui/RichText';
 
 export const viewport: Viewport = { themeColor: '#050507' };
@@ -23,10 +23,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ locale: s
     metadataBase: new URL(SITE_URL),
     title: plainText(meta.title),
     description: plainText(meta.description),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: { en: '/en', bn: '/bn', 'x-default': '/en' },
-    },
+    alternates: await pageAlternates(locale, ''),
     openGraph: {
       title: plainText(meta.title),
       description: plainText(meta.description),

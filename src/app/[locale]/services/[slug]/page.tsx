@@ -8,7 +8,7 @@ import { PageShell } from '@/components/layout/PageShell';
 import { ContentBlocks } from '@/components/ui/ContentBlocks';
 import { isLocale } from '@/i18n/config';
 import { getHomeData, getService } from '@/lib/api';
-import { getContact, getSiteDictionary, getSiteImages } from '@/lib/siteSettings';
+import { getContact, getSiteDictionary, getSiteImages, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
@@ -27,10 +27,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(title),
     description: plainText(service.description),
-    alternates: {
-      canonical: `/${locale}${path}`,
-      languages: { en: `/en${path}`, bn: `/bn${path}`, 'x-default': `/en${path}` },
-    },
+    alternates: await pageAlternates(locale, path),
     openGraph: { title: plainText(title), description: plainText(service.description), url: `/${locale}${path}`, siteName: 'Webnion', type: 'website', images: [service.image] },
   };
 };

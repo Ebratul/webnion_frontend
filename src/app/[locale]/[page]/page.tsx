@@ -8,7 +8,7 @@ import { ContentBlocks } from '@/components/ui/ContentBlocks';
 import { isLocale } from '@/i18n/config';
 import { getCustomPage } from '@/lib/api';
 import { formatDate } from '@/lib/format';
-import { getBrand, getSiteDictionary } from '@/lib/siteSettings';
+import { getBrand, getSiteDictionary, pageAlternates } from '@/lib/siteSettings';
 import { RichText, plainText } from '@/components/ui/RichText';
 
 export const revalidate = 60;
@@ -28,7 +28,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   return {
     title: plainText(title),
     description: plainText(page.summary || undefined),
-    alternates: { canonical: `/${locale}${path}`, languages: { en: `/en${path}`, bn: `/bn${path}`, 'x-default': `/en${path}` } },
+    alternates: await pageAlternates(locale, path),
     openGraph: { title: plainText(title), description: plainText(page.summary || undefined), url: `/${locale}${path}`, siteName: brand.siteName, type: 'article' },
   };
 };

@@ -6,6 +6,7 @@ import { REVALIDATE_SECONDS } from './api';
 import { DEFAULT_TAKA_PRICES, type TakaPrices } from './format';
 import { buildContact, DEFAULT_BRAND, DEFAULT_CONTACT, DEFAULT_IMAGES } from './site';
 import { defaultNavigation, localizeLinks, withCurrentPaths, withSavedUpdates, type NavigationSettings } from './navigation';
+import { localesForPath, type PageLanguages } from './pageLanguages';
 import { DEFAULT_PRICING_PAGE, localizePricingPage, type PricingPageSettings } from './pricingPage';
 import { applyTextOverrides, type TextOverrides } from './siteText';
 
@@ -17,6 +18,8 @@ export interface SiteSettings {
   navigation: NavigationSettings | null;
   options: SiteOptions | null;
   pricingPage?: PricingPageSettings | null;
+  // The languages each page is shown in (lib/pageLanguages.ts); a page not listed is shown in both
+  languages?: PageLanguages | null;
   text: Record<Locale, TextOverrides>;
 }
 
@@ -93,5 +96,17 @@ export const getNavigation = cache(async (locale: Locale) => {
 });
 
 export type SiteNavigation = Awaited<ReturnType<typeof getNavigation>>;
+
+export const getPageLanguages = cache(async (): Promise<PageLanguages> => (await getSettings()).languages ?? {});
+
+// A page's own address and the language versions search engines are told about: only the languages the page is shown in.
+// path is the address without its language, such as '/project' or '' for the homepage.
+export const pageAlternates = async (locale: Locale, path: string) => {
+  const locales = localesForPath(await getPageLanguages(), path);
+  return {
+    canonical: `/${locale}${path}`,
+    languages: { ...Object.fromEntries(locales.map((code) => [code, `/${code}${path}`])), 'x-default': `/${locales[0]}${path}` },
+  };
+};
 
 export const getHiddenSections = cache(async () => new Set((await getSettings()).homepage?.hidden ?? []));
