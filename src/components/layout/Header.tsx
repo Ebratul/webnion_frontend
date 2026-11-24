@@ -8,6 +8,7 @@ import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n';
 import type { BrandSettings } from '@/lib/site';
 import { SOCIAL_LABELS, type ResolvedLink, type SocialNetwork } from '@/lib/navigation';
+import { settingFor, withoutLocale, type PageLanguages } from '@/lib/pageLanguages';
 import { PrimaryLink } from '../ui/Button';
 import { SocialIcon } from '../ui/SocialIcon';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -25,6 +26,8 @@ interface HeaderProps {
   // Shown at the foot of the phone menu
   contact: { email: string; phone: string; phoneLabel: string };
   socials: { network: SocialNetwork; url: string }[];
+  // Each page's language setting (Website → Languages): the language button shows only on pages that have it
+  languages: PageLanguages;
 }
 
 // The menu's links. Memoised, so pressing the menu button re-renders only the panel's frame, not every link, and the
@@ -63,9 +66,10 @@ const DrawerLinks = memo(function DrawerLinks({ links, pathname, locale, onNavig
   );
 });
 
-export const Header = ({ locale, nav, a11y, brand, links, button, contact, socials }: HeaderProps) => {
+export const Header = ({ locale, nav, a11y, brand, links, button, contact, socials, languages }: HeaderProps) => {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const languageButton = settingFor(languages, withoutLocale(pathname)).button;
   const drawer = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -156,7 +160,7 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <LanguageSwitch locale={locale} text={nav.switchLanguage} label={nav.switchLanguageLabel} />
+          {languageButton && <LanguageSwitch locale={locale} text={nav.switchLanguage} label={nav.switchLanguageLabel} />}
           <ThemeToggle label={a11y.toggleTheme} />
           <div className="hidden xl:block">
             <PrimaryLink size="xs" href={button.href}><RichText text={nav.cta} /></PrimaryLink>

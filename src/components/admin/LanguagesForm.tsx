@@ -3,8 +3,9 @@
 import { ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import type { Locale } from '@/i18n/config';
 import { ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
-import { customPageKey, LANGUAGE_PAGES, PAGE_LANGUAGE_CHOICES, type PageLanguage, type PageLanguages } from '@/lib/pageLanguages';
+import { customPageKey, LANGUAGE_PAGES, readSetting, writeSetting, type PageLanguageSetting, type PageLanguages } from '@/lib/pageLanguages';
 import { cardClass, SaveBar } from './ui';
 
 interface LanguagesFormProps {
@@ -20,39 +21,60 @@ interface Row {
   path: string;
 }
 
-const describe = (language: PageLanguage) =>
-  language === 'en'
-    ? 'Opens in English. Visitors can switch to Bangla with the language button.'
-    : language === 'bn'
-      ? 'Opens in Bangla. Visitors can switch to English with the language button.'
-      : 'Opens in the language of the address or the visitor’s browser.';
+type Choice = Locale | 'auto';
+const CHOICES: { value: Choice; label: string; all: string }[] = [
+  { value: 'bn', label: 'বাংলা', all: 'All Bangla' },
+  { value: 'en', label: 'English', all: 'All English' },
+  { value: 'auto', label: 'Auto', all: 'All Auto' },
+];
+const NAMES: Record<Locale, string> = { bn: 'Bangla', en: 'English' };
 
-// The language each page opens in: Bangla, English or Auto. Every page keeps the language button. Detail pages follow
-// their list page.
+const describe = ({ button, locale }: PageLanguageSetting) => {
+  if (!button) return `${NAMES[locale!]} only. The language button is hidden, and the ${NAMES[locale === 'bn' ? 'en' : 'bn']} address opens this page in ${NAMES[locale!]}.`;
+  if (!locale) return 'Opens in the visitor’s language. The language button switches between Bangla and English.';
+  return `Opens in ${NAMES[locale]}. Visitors can switch to ${NAMES[locale === 'bn' ? 'en' : 'bn']} with the language button.`;
+};
+
+const pill = (active: boolean) =>
+  `inline-flex min-h-9 items-center rounded-full border px-4 text-xs font-medium transition-colors duration-200 ${
+    active ? 'border-primary bg-primary text-white' : 'border-line hover:border-accent hover:text-accent'
+  }`;
+
+// For each page: whether the header shows the Bangla / English button, and its language. With the button, the language
+// it opens in (or Auto); without it, the only language it is shown in. Detail pages follow their list page.
 export const LanguagesForm = ({ saved, customPages }: LanguagesFormProps) => {
   const router = useRouter();
   const rows: Row[] = [
     ...LANGUAGE_PAGES.map((page) => ({ key: page.key, label: page.label, detail: 'detail' in page ? page.detail : undefined, path: page.path })),
     ...customPages.map((page) => ({ key: customPageKey(page.slug), label: page.title, detail: 'custom page', path: `/${page.slug}` })),
   ];
-  const [values, setValues] = useState<PageLanguages>(() => Object.fromEntries(rows.map((row) => [row.key, saved[row.key] ?? 'both'])));
+  const [settings, setSettings] = useState<Record<string, PageLanguageSetting>>(() => Object.fromEntries(rows.map((row) => [row.key, readSetting(saved[row.key])])));
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const change = (next: PageLanguages) => {
-    setValues(next);
+  const get = (key: string) => settings[key] ?? { button: true, locale: null };
+  const update = (change: (key: string, current: PageLanguageSetting) => PageLanguageSetting, keys = rows.map((row) => row.key)) => {
+    setSettings((current) => ({ ...current, ...Object.fromEntries(keys.map((key) => [key, change(key, current[key] ?? { button: true, locale: null })])) }));
     setDone(false);
     setError(null);
   };
-  const setAll = (language: PageLanguage) => change(Object.fromEntries(rows.map((row) => [row.key, language])));
+
+  // Hiding the button needs a language: the page's own, or English when it was Auto
+  const setButton = (button: boolean, keys?: string[]) => update((_, current) => ({ button, locale: button ? current.locale : (current.locale ?? 'en') }), keys);
+  // Auto only exists with the button, so pages without it keep their language
+  const setChoice = (choice: Choice, keys?: string[]) => update((_, current) => (choice === 'auto' ? (current.button ? { button: true, locale: null } : current) : { ...current, locale: choice }), keys);
+
+  const allButtons = rows.every((row) => get(row.key).button);
+  const noButtons = rows.every((row) => !get(row.key).button);
+  const allChoice = (choice: Choice) => rows.every((row) => (get(row.key).locale ?? 'auto') === choice);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true);
     setError(null);
-    // Auto is the default, so only pages set to Bangla or English are stored
-    const languages = Object.fromEntries(Object.entries(values).filter(([, language]) => language !== 'both'));
+    // Auto with the button is the default, so only pages that differ from it are stored
+    const languages = Object.fromEntries(rows.map((row) => [row.key, writeSetting(get(row.key))]).filter(([, value]) => value !== 'both'));
     try {
       const response = await fetch('/api/admin/site-settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ languages }) });
       if (response.status === 401) {
@@ -75,59 +97,88 @@ export const LanguagesForm = ({ saved, customPages }: LanguagesFormProps) => {
 
   return (
     <form onSubmit={onSubmit} className="pb-24">
-      <div className={`mb-5 flex flex-wrap items-center gap-3 px-5 py-4 sm:px-7 ${cardClass}`}>
-        <p className="mr-auto text-sm text-muted">Every page at once:</p>
-        {PAGE_LANGUAGE_CHOICES.map((choice) => {
-          const active = rows.every((row) => (values[row.key] ?? 'both') === choice.value);
-          return (
-            <button key={choice.value} type="button" aria-pressed={active} onClick={() => setAll(choice.value)} className={`inline-flex min-h-9 items-center rounded-full border px-4 text-xs font-medium transition-colors duration-200 ${active ? 'border-primary bg-primary text-white' : 'border-line hover:border-accent hover:text-accent'}`}>
+      <div className={`mb-5 divide-y divide-line ${cardClass}`}>
+        <div className="flex flex-wrap items-center gap-3 px-5 py-4 sm:px-7">
+          <p className="mr-auto text-sm text-muted">Language button on every page:</p>
+          <button type="button" aria-pressed={allButtons} onClick={() => setButton(true)} className={pill(allButtons)}>Show on all</button>
+          <button type="button" aria-pressed={noButtons} onClick={() => setButton(false)} className={pill(noButtons)}>Hide on all</button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 px-5 py-4 sm:px-7">
+          <p className="mr-auto text-sm text-muted">Language of every page:</p>
+          {CHOICES.map((choice) => (
+            <button key={choice.value} type="button" aria-pressed={allChoice(choice.value)} disabled={choice.value === 'auto' && noButtons} onClick={() => setChoice(choice.value)} className={`${pill(allChoice(choice.value))} disabled:cursor-not-allowed disabled:opacity-40`}>
               {choice.all}
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
       <ul className={`divide-y divide-line ${cardClass}`}>
         {rows.map((row) => {
-          const value = values[row.key] ?? 'both';
-          const locale = value === 'both' ? 'en' : value;
+          const setting = get(row.key);
+          const current: Choice = setting.locale ?? 'auto';
+          const switchId = `button-${row.key}`;
           return (
             <li key={row.key} className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 sm:px-7">
-              <div className="min-w-0 flex-1 basis-60">
+              <div className="min-w-0 flex-1 basis-64">
                 <p className="text-sm font-medium">
                   {row.label}
                   {row.detail && <span className="font-normal text-muted"> {row.detail}</span>}
                 </p>
-                <p className="mt-0.5 text-xs text-muted">{describe(value)}</p>
+                <p className="mt-0.5 text-xs text-muted">{describe(setting)}</p>
               </div>
-              <div role="radiogroup" aria-label={`${row.label} language`} className="inline-flex rounded-full border border-line bg-white/[0.03] p-1">
-                {PAGE_LANGUAGE_CHOICES.map((choice) => {
-                  const selected = value === choice.value;
-                  return (
-                    <button
-                      key={choice.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => change({ ...values, [row.key]: choice.value })}
-                      className={`min-h-8 rounded-full px-3.5 text-xs font-medium transition-colors duration-200 ${selected ? 'bg-primary text-white' : 'text-muted hover:text-fg'}`}
-                    >
-                      {choice.label}
-                    </button>
-                  );
-                })}
+
+              <div className="flex flex-wrap items-center gap-3">
+                <label htmlFor={switchId} className="inline-flex cursor-pointer items-center gap-2.5 text-xs text-muted">
+                  <button
+                    id={switchId}
+                    type="button"
+                    role="switch"
+                    aria-checked={setting.button}
+                    onClick={() => setButton(!setting.button, [row.key])}
+                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ${setting.button ? 'bg-primary' : 'bg-white/15'}`}
+                  >
+                    <span aria-hidden className={`absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200 ${setting.button ? 'translate-x-5' : ''}`} />
+                  </button>
+                  <span className="w-[5.5rem]">{setting.button ? 'Button shown' : 'Button hidden'}</span>
+                </label>
+
+                <div role="radiogroup" aria-label={`${row.label}: ${setting.button ? 'opens in' : 'shown in'}`} className="inline-flex rounded-full border border-line bg-white/[0.03] p-1">
+                  {CHOICES.map((choice) => {
+                    const selected = current === choice.value;
+                    // Auto needs the button: with it hidden the page has one fixed language. It stays in place, greyed out,
+                    // so the rows line up.
+                    const unavailable = choice.value === 'auto' && !setting.button;
+                    return (
+                      <button
+                        key={choice.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        disabled={unavailable}
+                        title={unavailable ? 'Auto needs the language button' : undefined}
+                        onClick={() => setChoice(choice.value, [row.key])}
+                        className={`min-h-8 rounded-full px-3.5 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-35 ${selected ? 'bg-primary text-white' : 'text-muted enabled:hover:text-fg'}`}
+                      >
+                        {choice.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <a href={`/${setting.locale ?? 'en'}${row.path}`} target="_blank" rel="noopener noreferrer" aria-label={`View ${row.label}`} className="grid size-8 place-items-center rounded-full text-muted transition-colors duration-200 hover:text-accent">
+                  <ExternalLink aria-hidden className="size-4" />
+                </a>
               </div>
-              <a href={`/${locale}${row.path}`} target="_blank" rel="noopener noreferrer" aria-label={`View ${row.label}`} className="grid size-8 place-items-center rounded-full text-muted transition-colors duration-200 hover:text-accent">
-                <ExternalLink aria-hidden className="size-4" />
-              </a>
             </li>
           );
         })}
       </ul>
 
       <p className="mt-4 px-1 text-xs leading-relaxed text-muted">
-        Every page keeps the language button. A visitor who presses it keeps the language they chose on every page; the
-        setting above is what everyone else sees first. Search engines index both languages.
+        With the button, a visitor who presses it keeps the language they chose on every page that has the button; the setting
+        is what everyone else sees first, and search engines index both languages. Without the button, the page is only in
+        its language, for everyone.
       </p>
 
       <SaveBar saving={saving} saved={done} error={error} label="Save Languages" note={<p className="text-xs text-muted">Changes reach the website within half a minute.</p>} />

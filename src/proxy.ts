@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from '@/i18n/config';
 import { ADMIN_COOKIE, ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
-import { defaultLocaleFor, withoutLocale, type PageLanguages } from '@/lib/pageLanguages';
+import { settingFor, withoutLocale, type PageLanguages } from '@/lib/pageLanguages';
 
 // The language the visitor chose with the language button, which wins over every page's default
 const chosenLocale = (request: NextRequest) => {
@@ -17,7 +17,8 @@ const detectLocale = (request: NextRequest) => {
   return preferred && isLocale(preferred) ? preferred : DEFAULT_LOCALE;
 };
 
-// Search engines and link previews read both languages of every page as they are, so they are never redirected
+// Search engines and link previews read both languages of a page with the language button as they are, so they are not
+// sent to its opening language
 const CRAWLER = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse|pagespeed/i;
 
 // The language each page opens in (Website → Languages), kept for 30 seconds. An expired copy is still used while a
@@ -61,21 +62,25 @@ export const proxy = async (request: NextRequest) => {
     return NextResponse.redirect(url);
   }
 
+  const all = await getLanguages();
+
   if (url.pathname === '/') {
-    // The visitor's own choice, then the homepage's language, then the browser's
-    const homepage = defaultLocaleFor(await getLanguages(), '');
-    url.pathname = `/${chosenLocale(request) ?? homepage ?? detectLocale(request)}`;
+    // A homepage in one language goes there; otherwise the visitor's own choice, then the homepage's language, then the
+    // browser's
+    const homepage = settingFor(all, '');
+    url.pathname = `/${homepage.button ? (chosenLocale(request) ?? homepage.locale ?? detectLocale(request)) : homepage.locale}`;
     return NextResponse.redirect(url);
   }
 
-  // A page set to open in one language: a visitor who has not chosen a language with the button gets that language,
-  // keeping the rest of the address. Both languages stay reachable with the button, which sets the choice.
-  if (chosenLocale(request) || CRAWLER.test(request.headers.get('user-agent') ?? '')) return NextResponse.next();
   const locale = url.pathname.split('/')[1];
   const path = withoutLocale(url.pathname);
-  const first = defaultLocaleFor(await getLanguages(), path);
-  if (!first || first === locale) return NextResponse.next();
-  url.pathname = `/${first}${path}`;
+  const setting = settingFor(all, path);
+  // A page in one language (no language button): its address in the other language always leads to it, for everyone
+  // A page with the button opens in its set language for a visitor who has not chosen one yet; both stay reachable with
+  // the button, which saves the choice
+  const target = setting.button ? (chosenLocale(request) || CRAWLER.test(request.headers.get('user-agent') ?? '') ? null : setting.locale) : setting.locale;
+  if (!target || target === locale) return NextResponse.next();
+  url.pathname = `/${target}${path}`;
   return NextResponse.redirect(url);
 };
 

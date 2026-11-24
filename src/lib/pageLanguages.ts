@@ -1,20 +1,30 @@
-import type { Locale } from '@/i18n/config';
+import { LOCALES, type Locale } from '@/i18n/config';
 
-// The language each page opens in, chosen under Website → Languages. Every page is in both languages and keeps the
-// language button; this only decides which one a visitor sees first:
-//   'bn'    Bangla first
-//   'en'    English first
-//   'both'  Auto: the visitor's browser language (the homepage), or the address as it is. The default for every page.
-// Once the visitor presses the language button, their choice (the locale cookie) wins on every page.
-// No server code here: the proxy, the pages and the admin screen all use it.
-export type PageLanguage = 'en' | 'bn' | 'both';
+// The languages of each page, chosen under Website → Languages. Each page either has the language button or not:
+//   With the button, the language the page opens in. Once the visitor presses the button, their choice (the locale
+//   cookie) wins on every page that has it.
+//     'bn' / 'en'   opens in Bangla / English
+//     'both'        Auto: the address as it is, and the browser's language for the homepage. The default for every page.
+//   Without the button, the one language the page is shown in. Its address in the other language always leads to it,
+//   whatever the visitor chose, and search engines only hear about that language.
+//     'bn-only' / 'en-only'
+// No server code here: the proxy, the header, the pages and the admin screen all use it.
+export type PageLanguage = 'en' | 'bn' | 'both' | 'en-only' | 'bn-only';
 export type PageLanguages = Record<string, PageLanguage>;
 
-export const PAGE_LANGUAGE_CHOICES: { value: PageLanguage; label: string; all: string }[] = [
-  { value: 'bn', label: 'বাংলা', all: 'All Bangla' },
-  { value: 'en', label: 'English', all: 'All English' },
-  { value: 'both', label: 'Auto', all: 'All Auto' },
-];
+// A setting taken apart: whether the language button shows, and the page's language (null for Auto)
+export interface PageLanguageSetting {
+  button: boolean;
+  locale: Locale | null;
+}
+
+export const readSetting = (value: PageLanguage | undefined): PageLanguageSetting => {
+  if (value === 'en-only' || value === 'bn-only') return { button: false, locale: value === 'en-only' ? 'en' : 'bn' };
+  return { button: true, locale: value === 'en' || value === 'bn' ? value : null };
+};
+
+// A page without the button always has a language; English if none was picked
+export const writeSetting = ({ button, locale }: PageLanguageSetting): PageLanguage => (button ? (locale ?? 'both') : `${locale ?? 'en'}-only`);
 
 // The site's own pages. A list page and its detail pages share one setting. Custom pages use "page:<address>".
 export const LANGUAGE_PAGES = [
@@ -42,11 +52,15 @@ export const pageKeyFor = (path: string): string | null => {
   return parts.length === 1 ? customPageKey(parts[0]!) : null;
 };
 
-// The language a page opens in, or null when it follows the visitor (Auto)
-export const defaultLocaleFor = (languages: PageLanguages, path: string): Locale | null => {
+export const settingFor = (languages: PageLanguages, path: string): PageLanguageSetting => {
   const key = pageKeyFor(path);
-  const language = key ? languages[key] : undefined;
-  return language === 'en' || language === 'bn' ? language : null;
+  return readSetting(key ? languages[key] : undefined);
+};
+
+// The languages a page exists in: both, or the one it is fixed to when the button is hidden
+export const localesForPath = (languages: PageLanguages, path: string): Locale[] => {
+  const setting = settingFor(languages, path);
+  return setting.button ? [...LOCALES] : [setting.locale!];
 };
 
 // The address without its language: '/en/project/abc' → '/project/abc', '/bn' → ''

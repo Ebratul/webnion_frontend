@@ -16,7 +16,7 @@ export default async function LanguagesAdminPage() {
     <>
       <PageHeader
         title="Languages"
-        description="Choose the language each page opens in: Bangla, English, or Auto (the visitor’s browser language). Every page keeps the Bangla / English button."
+        description="For each page: show or hide the Bangla / English button in the header, and choose its language. With the button, the language it opens in (or Auto, the visitor’s language); without it, the only language the page is shown in."
       />
       <LanguagesForm saved={settings.languages ?? {}} customPages={pages.map((page) => ({ slug: page.slug, title: page.title.en }))} />
     </>

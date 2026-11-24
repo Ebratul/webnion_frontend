@@ -1,18 +1,18 @@
 import type { MetadataRoute } from 'next';
-import { LOCALES } from '@/i18n/config';
 import { getBlogPosts, getCustomPages, getHomeData } from '@/lib/api';
-import { defaultLocaleFor, type PageLanguages } from '@/lib/pageLanguages';
+import { localesForPath, settingFor, type PageLanguages } from '@/lib/pageLanguages';
 import { SITE_URL } from '@/lib/site';
 import { getPageLanguages } from '@/lib/siteSettings';
 
-// Both languages of every page; x-default is the language the page opens in (Website → Languages)
+// The languages each page exists in (both, or one when it has no language button); x-default is the page's language
 const entriesFor = (languages: PageLanguages, path: string, priority: number): MetadataRoute.Sitemap => {
-  const first = defaultLocaleFor(languages, path) ?? 'en';
-  return LOCALES.map((locale) => ({
+  const locales = localesForPath(languages, path);
+  const first = settingFor(languages, path).locale ?? 'en';
+  return locales.map((locale) => ({
     url: `${SITE_URL}/${locale}${path}`,
     changeFrequency: 'weekly',
     priority,
-    alternates: { languages: { en: `${SITE_URL}/en${path}`, bn: `${SITE_URL}/bn${path}`, 'x-default': `${SITE_URL}/${first}${path}` } },
+    alternates: { languages: { ...Object.fromEntries(locales.map((code) => [code, `${SITE_URL}/${code}${path}`])), 'x-default': `${SITE_URL}/${first}${path}` } },
   }));
 };
 

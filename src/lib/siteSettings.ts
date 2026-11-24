@@ -6,7 +6,7 @@ import { REVALIDATE_SECONDS } from './api';
 import { DEFAULT_TAKA_PRICES, type TakaPrices } from './format';
 import { buildContact, DEFAULT_BRAND, DEFAULT_CONTACT, DEFAULT_IMAGES } from './site';
 import { defaultNavigation, localizeLinks, withCurrentPaths, withSavedUpdates, type NavigationSettings } from './navigation';
-import { defaultLocaleFor, type PageLanguages } from './pageLanguages';
+import { localesForPath, settingFor, type PageLanguages } from './pageLanguages';
 import { DEFAULT_PRICING_PAGE, localizePricingPage, type PricingPageSettings } from './pricingPage';
 import { applyTextOverrides, type TextOverrides } from './siteText';
 
@@ -18,7 +18,7 @@ export interface SiteSettings {
   navigation: NavigationSettings | null;
   options: SiteOptions | null;
   pricingPage?: PricingPageSettings | null;
-  // The language each page opens in (lib/pageLanguages.ts); a page not listed follows the visitor
+  // Each page's language button and language (lib/pageLanguages.ts); a page not listed is Auto, with the button
   languages?: PageLanguages | null;
   text: Record<Locale, TextOverrides>;
 }
@@ -99,12 +99,17 @@ export type SiteNavigation = Awaited<ReturnType<typeof getNavigation>>;
 
 export const getPageLanguages = cache(async (): Promise<PageLanguages> => (await getSettings()).languages ?? {});
 
-// A page's own address and both language versions for search engines. x-default, the version for everyone else, is the
-// language the page opens in (Website → Languages), English when it follows the visitor.
+// A page's own address and its language versions for search engines: both, or only its one language when the page has
+// no language button. x-default, the version for everyone else, is the page's language (English when Auto).
 // path is the address without its language, such as '/project' or '' for the homepage.
 export const pageAlternates = async (locale: Locale, path: string) => {
-  const first = defaultLocaleFor(await getPageLanguages(), path) ?? 'en';
-  return { canonical: `/${locale}${path}`, languages: { en: `/en${path}`, bn: `/bn${path}`, 'x-default': `/${first}${path}` } };
+  const languages = await getPageLanguages();
+  const locales = localesForPath(languages, path);
+  const first = settingFor(languages, path).locale ?? 'en';
+  return {
+    canonical: `/${locale}${path}`,
+    languages: { ...Object.fromEntries(locales.map((code) => [code, `/${code}${path}`])), 'x-default': `/${first}${path}` },
+  };
 };
 
 export const getHiddenSections = cache(async () => new Set((await getSettings()).homepage?.hidden ?? []));

@@ -31,9 +31,9 @@ src/app/[locale]/[page]    Custom pages from Website → Pages (Privacy Policy, 
                         footer are linked in its bottom line; the Contact & Links privacy link shows until a privacy page exists
 src/app/admin           Admin panel with its own root layout. Screens are built from lib/admin/resources.ts
 src/app/api/admin       Login, logout and a proxy that adds the token from an httpOnly cookie to API calls
-src/proxy.ts            Redirects / to /en or /bn: the visitor's choice (cookie), then the homepage's language, then Accept-Language.
-                        Opens a page in its set language for visitors who have not chosen one (Website → Languages, cached 30
-                        seconds); crawlers are never redirected. Gates /admin
+src/proxy.ts            Applies Website → Languages (cached 30 seconds): a page without the language button always goes to its one
+                        language; a page with it opens in its set language for visitors who have not chosen one (crawlers are
+                        left alone). / follows the same rules, then Accept-Language. Gates /admin
 src/i18n                Dictionaries. bn.ts is typed against en.ts, so missing keys fail typecheck
 src/components/layout   Header, Footer, ThemeToggle, LanguageSwitch, WhatsAppButton
 src/components/sections One file per homepage section, plus client parts (carousel, tabs, form)
@@ -88,12 +88,14 @@ src/lib                 API client, types, formatters and contact details
   only ever feed those plain places. Record forms show the same preview (`FormatPreview` in `components/admin/fields.tsx`).
 - Saved menus are updated once by `withSavedUpdates` in `lib/navigation.ts` (new pages, and a one-time reset of the footer's
   Company column to its four links), each change noted in `offered` so later edits in Menu & Footer are kept.
-- Page languages (`lib/pageLanguages.ts`, admin screen Website → Languages): each page opens in Bangla, English or Auto
-  (`both`: the address as it is, and the browser language for `/`). Every page keeps the language button. A list page and its
-  detail pages share one setting (`LANGUAGE_PAGES`); custom pages are `page:<slug>`. The language button sets the `locale`
-  cookie and does a full page load (a prefetched address could still hold the old redirect); with that cookie the proxy
-  never redirects, so the visitor's choice wins on every page. `pageAlternates` (every `generateMetadata`) and the sitemap
-  list both languages with `x-default` set to the page's language. A new public page needs an entry in `LANGUAGE_PAGES`.
+- Page languages (`lib/pageLanguages.ts`, admin screen Website → Languages): each page shows or hides the header's language
+  button. With it, the page opens in `bn` / `en`, or `both` (Auto: the address as it is, the browser language for `/`). Without
+  it, `bn-only` / `en-only`: the page exists in that language only, for everyone. `readSetting` / `writeSetting` convert between
+  the stored value and `{ button, locale }`. A list page and its detail pages share one setting (`LANGUAGE_PAGES`); custom pages
+  are `page:<slug>`. The language button sets the `locale` cookie and does a full page load (a prefetched address could still
+  hold the old redirect); with that cookie the proxy leaves pages that have the button alone, so the visitor's choice wins.
+  `pageAlternates` (every `generateMetadata`) and the sitemap list the page's languages (`localesForPath`), with `x-default`
+  set to its language. A new public page needs an entry in `LANGUAGE_PAGES`.
 - The trade license number (`contact.tradeLicense`, Contact & Links → Business Details) shows as a badge in the footer's
   brand column; empty hides it.
 - The inquiry form lives in a dialog (`InquiryDialog`). Links that preselect a service use `ServiceLink`, which opens it.
