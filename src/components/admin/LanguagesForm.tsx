@@ -31,8 +31,8 @@ const NAMES: Record<Locale, string> = { bn: 'Bangla', en: 'English' };
 
 const describe = ({ button, locale }: PageLanguageSetting) => {
   if (!button) return `${NAMES[locale!]} only. The language button is hidden, and the ${NAMES[locale === 'bn' ? 'en' : 'bn']} address opens this page in ${NAMES[locale!]}.`;
-  if (!locale) return 'Opens in the visitor’s language. The language button switches between Bangla and English.';
-  return `Opens in ${NAMES[locale]}. Visitors can switch to ${NAMES[locale === 'bn' ? 'en' : 'bn']} with the language button.`;
+  if (!locale) return 'Stays in the language the visitor is browsing in. The language button switches it.';
+  return `Opens in ${NAMES[locale]}. The language button switches this page to ${NAMES[locale === 'bn' ? 'en' : 'bn']}.`;
 };
 
 const pill = (active: boolean) =>
@@ -176,9 +176,9 @@ export const LanguagesForm = ({ saved, customPages }: LanguagesFormProps) => {
       </ul>
 
       <p className="mt-4 px-1 text-xs leading-relaxed text-muted">
-        With the button, a visitor who presses it keeps the language they chose on every page that has the button; the setting
-        is what everyone else sees first, and search engines index both languages. Without the button, the page is only in
-        its language, for everyone.
+        Every page opens in its own language. The language button switches only the page the visitor is on; going to another
+        page opens that page in its language, and Auto pages stay in the language the visitor is browsing in. Search engines
+        index both languages of pages with the button. Without the button, the page is only in its language, for everyone.
       </p>
 
       <SaveBar saving={saving} saved={done} error={error} label="Save Languages" note={<p className="text-xs text-muted">Changes reach the website within half a minute.</p>} />
