@@ -1,17 +1,18 @@
 import type { MetadataRoute } from 'next';
+import { LOCALES } from '@/i18n/config';
 import { getBlogPosts, getCustomPages, getHomeData } from '@/lib/api';
-import { localesForPath, type PageLanguages } from '@/lib/pageLanguages';
+import { defaultLocaleFor, type PageLanguages } from '@/lib/pageLanguages';
 import { SITE_URL } from '@/lib/site';
 import { getPageLanguages } from '@/lib/siteSettings';
 
-// Only the languages each page is shown in (Website → Languages), so search engines are never sent to a redirect
+// Both languages of every page; x-default is the language the page opens in (Website → Languages)
 const entriesFor = (languages: PageLanguages, path: string, priority: number): MetadataRoute.Sitemap => {
-  const locales = localesForPath(languages, path);
-  return locales.map((locale) => ({
+  const first = defaultLocaleFor(languages, path) ?? 'en';
+  return LOCALES.map((locale) => ({
     url: `${SITE_URL}/${locale}${path}`,
     changeFrequency: 'weekly',
     priority,
-    alternates: { languages: Object.fromEntries(locales.map((code) => [code, `${SITE_URL}/${code}${path}`])) },
+    alternates: { languages: { en: `${SITE_URL}/en${path}`, bn: `${SITE_URL}/bn${path}`, 'x-default': `${SITE_URL}/${first}${path}` } },
   }));
 };
 

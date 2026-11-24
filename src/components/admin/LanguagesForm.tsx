@@ -4,7 +4,7 @@ import { ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
-import { customPageKey, LANGUAGE_PAGES, localesFor, PAGE_LANGUAGE_CHOICES, type PageLanguage, type PageLanguages } from '@/lib/pageLanguages';
+import { customPageKey, LANGUAGE_PAGES, PAGE_LANGUAGE_CHOICES, type PageLanguage, type PageLanguages } from '@/lib/pageLanguages';
 import { cardClass, SaveBar } from './ui';
 
 interface LanguagesFormProps {
@@ -21,9 +21,14 @@ interface Row {
 }
 
 const describe = (language: PageLanguage) =>
-  language === 'en' ? 'English only. The Bangla address opens the English page.' : language === 'bn' ? 'Bangla only. The English address opens the Bangla page.' : 'English and Bangla, with the language button.';
+  language === 'en'
+    ? 'Opens in English. Visitors can switch to Bangla with the language button.'
+    : language === 'bn'
+      ? 'Opens in Bangla. Visitors can switch to English with the language button.'
+      : 'Opens in the language of the address or the visitor’s browser.';
 
-// One choice per page: Bangla, English or both. Detail pages follow their list page.
+// The language each page opens in: Bangla, English or Auto. Every page keeps the language button. Detail pages follow
+// their list page.
 export const LanguagesForm = ({ saved, customPages }: LanguagesFormProps) => {
   const router = useRouter();
   const rows: Row[] = [
@@ -46,7 +51,7 @@ export const LanguagesForm = ({ saved, customPages }: LanguagesFormProps) => {
     event.preventDefault();
     setSaving(true);
     setError(null);
-    // Only pages that differ from the default are stored
+    // Auto is the default, so only pages set to Bangla or English are stored
     const languages = Object.fromEntries(Object.entries(values).filter(([, language]) => language !== 'both'));
     try {
       const response = await fetch('/api/admin/site-settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ languages }) });
@@ -71,18 +76,21 @@ export const LanguagesForm = ({ saved, customPages }: LanguagesFormProps) => {
   return (
     <form onSubmit={onSubmit} className="pb-24">
       <div className={`mb-5 flex flex-wrap items-center gap-3 px-5 py-4 sm:px-7 ${cardClass}`}>
-        <p className="mr-auto text-sm text-muted">Set every page at once:</p>
-        {PAGE_LANGUAGE_CHOICES.map((choice) => (
-          <button key={choice.value} type="button" onClick={() => setAll(choice.value)} className="inline-flex min-h-9 items-center rounded-full border border-line px-4 text-xs font-medium transition-colors duration-200 hover:border-accent hover:text-accent">
-            {choice.value === 'both' ? 'Both languages' : `${choice.label} only`}
-          </button>
-        ))}
+        <p className="mr-auto text-sm text-muted">Every page at once:</p>
+        {PAGE_LANGUAGE_CHOICES.map((choice) => {
+          const active = rows.every((row) => (values[row.key] ?? 'both') === choice.value);
+          return (
+            <button key={choice.value} type="button" aria-pressed={active} onClick={() => setAll(choice.value)} className={`inline-flex min-h-9 items-center rounded-full border px-4 text-xs font-medium transition-colors duration-200 ${active ? 'border-primary bg-primary text-white' : 'border-line hover:border-accent hover:text-accent'}`}>
+              {choice.all}
+            </button>
+          );
+        })}
       </div>
 
       <ul className={`divide-y divide-line ${cardClass}`}>
         {rows.map((row) => {
           const value = values[row.key] ?? 'both';
-          const locale = localesFor(value)[0];
+          const locale = value === 'both' ? 'en' : value;
           return (
             <li key={row.key} className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 sm:px-7">
               <div className="min-w-0 flex-1 basis-60">
@@ -116,6 +124,11 @@ export const LanguagesForm = ({ saved, customPages }: LanguagesFormProps) => {
           );
         })}
       </ul>
+
+      <p className="mt-4 px-1 text-xs leading-relaxed text-muted">
+        Every page keeps the language button. A visitor who presses it keeps the language they chose on every page; the
+        setting above is what everyone else sees first. Search engines index both languages.
+      </p>
 
       <SaveBar saving={saving} saved={done} error={error} label="Save Languages" note={<p className="text-xs text-muted">Changes reach the website within half a minute.</p>} />
     </form>

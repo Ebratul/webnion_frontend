@@ -1,18 +1,27 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, type Locale } from '@/i18n/config';
+import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from '@/i18n/config';
 import { ADMIN_COOKIE, ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
-import { localesForPath, withoutLocale, type PageLanguages } from '@/lib/pageLanguages';
+import { defaultLocaleFor, withoutLocale, type PageLanguages } from '@/lib/pageLanguages';
+
+// The language the visitor chose with the language button, which wins over every page's default
+const chosenLocale = (request: NextRequest) => {
+  const saved = request.cookies.get(LOCALE_COOKIE)?.value;
+  return saved && isLocale(saved) ? saved : null;
+};
 
 const detectLocale = (request: NextRequest) => {
-  const saved = request.cookies.get(LOCALE_COOKIE)?.value;
-  if (saved && isLocale(saved)) return saved;
+  const saved = chosenLocale(request);
+  if (saved) return saved;
 
   const preferred = request.headers.get('accept-language')?.split(',')[0]?.trim().slice(0, 2).toLowerCase();
   return preferred && isLocale(preferred) ? preferred : DEFAULT_LOCALE;
 };
 
-// The languages each page is shown in (Website → Languages), kept for 30 seconds. An expired copy is still used while a
-// fresh one loads, so a visitor never waits for the API; if the API cannot be reached every page stays in both languages.
+// Search engines and link previews read both languages of every page as they are, so they are never redirected
+const CRAWLER = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse|pagespeed/i;
+
+// The language each page opens in (Website → Languages), kept for 30 seconds. An expired copy is still used while a
+// fresh one loads, so a visitor never waits for the API; if the API cannot be reached every page follows the visitor.
 const LANGUAGES_TTL = 30_000;
 let languages: { value: PageLanguages; at: number } | null = null;
 let loading: Promise<PageLanguages> | null = null;
@@ -53,19 +62,20 @@ export const proxy = async (request: NextRequest) => {
   }
 
   if (url.pathname === '/') {
-    // The visitor's language, unless the homepage is shown in only one
-    const allowed = localesForPath(await getLanguages(), '');
-    const preferred = detectLocale(request);
-    url.pathname = `/${allowed.includes(preferred) ? preferred : allowed[0]!}`;
+    // The visitor's own choice, then the homepage's language, then the browser's
+    const homepage = defaultLocaleFor(await getLanguages(), '');
+    url.pathname = `/${chosenLocale(request) ?? homepage ?? detectLocale(request)}`;
     return NextResponse.redirect(url);
   }
 
-  // A page shown in one language only: its address in the other language goes to it, keeping the rest of the address
-  const locale = url.pathname.split('/')[1] as Locale;
+  // A page set to open in one language: a visitor who has not chosen a language with the button gets that language,
+  // keeping the rest of the address. Both languages stay reachable with the button, which sets the choice.
+  if (chosenLocale(request) || CRAWLER.test(request.headers.get('user-agent') ?? '')) return NextResponse.next();
+  const locale = url.pathname.split('/')[1];
   const path = withoutLocale(url.pathname);
-  const allowed = localesForPath(await getLanguages(), path);
-  if (allowed.includes(locale)) return NextResponse.next();
-  url.pathname = `/${allowed[0]}${path}`;
+  const first = defaultLocaleFor(await getLanguages(), path);
+  if (!first || first === locale) return NextResponse.next();
+  url.pathname = `/${first}${path}`;
   return NextResponse.redirect(url);
 };
 

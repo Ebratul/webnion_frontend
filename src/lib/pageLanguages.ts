@@ -1,17 +1,19 @@
-import { LOCALES, type Locale } from '@/i18n/config';
+import type { Locale } from '@/i18n/config';
 
-// Which languages each page of the website is shown in, chosen under Website → Languages:
-//   'bn'    Bangla only. /en/... addresses go to the Bangla page, and the language button is hidden there.
-//   'en'    English only, the same the other way round.
-//   'both'  Both, with the language button. The default for every page.
-// No server code here: the proxy, the header and the admin screen all use it.
+// The language each page opens in, chosen under Website → Languages. Every page is in both languages and keeps the
+// language button; this only decides which one a visitor sees first:
+//   'bn'    Bangla first
+//   'en'    English first
+//   'both'  Auto: the visitor's browser language (the homepage), or the address as it is. The default for every page.
+// Once the visitor presses the language button, their choice (the locale cookie) wins on every page.
+// No server code here: the proxy, the pages and the admin screen all use it.
 export type PageLanguage = 'en' | 'bn' | 'both';
 export type PageLanguages = Record<string, PageLanguage>;
 
-export const PAGE_LANGUAGE_CHOICES: { value: PageLanguage; label: string }[] = [
-  { value: 'bn', label: 'বাংলা' },
-  { value: 'en', label: 'English' },
-  { value: 'both', label: 'Both' },
+export const PAGE_LANGUAGE_CHOICES: { value: PageLanguage; label: string; all: string }[] = [
+  { value: 'bn', label: 'বাংলা', all: 'All Bangla' },
+  { value: 'en', label: 'English', all: 'All English' },
+  { value: 'both', label: 'Auto', all: 'All Auto' },
 ];
 
 // The site's own pages. A list page and its detail pages share one setting. Custom pages use "page:<address>".
@@ -40,12 +42,11 @@ export const pageKeyFor = (path: string): string | null => {
   return parts.length === 1 ? customPageKey(parts[0]!) : null;
 };
 
-// The languages a page is shown in, English first
-export const localesFor = (language: PageLanguage | undefined): Locale[] => (language === 'en' ? ['en'] : language === 'bn' ? ['bn'] : [...LOCALES]);
-
-export const localesForPath = (languages: PageLanguages, path: string) => {
+// The language a page opens in, or null when it follows the visitor (Auto)
+export const defaultLocaleFor = (languages: PageLanguages, path: string): Locale | null => {
   const key = pageKeyFor(path);
-  return localesFor(key ? languages[key] : undefined);
+  const language = key ? languages[key] : undefined;
+  return language === 'en' || language === 'bn' ? language : null;
 };
 
 // The address without its language: '/en/project/abc' → '/project/abc', '/bn' → ''
