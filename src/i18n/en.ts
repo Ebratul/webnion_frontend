@@ -401,6 +401,8 @@ export const en = {
     contact: 'Contact Us',
     privacy: 'Privacy Policy',
     tradeLicense: 'Trade License No.',
+    dbid: 'Digital Business ID',
+    registered: 'Registered business',
     italy: 'Italy',
     italyAddress: 'Via Benedetto Bordoni, 24, 00176 Roma RM, Italy',
     bangladesh: 'Bangladesh',

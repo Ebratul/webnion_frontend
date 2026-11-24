@@ -400,6 +400,8 @@ export const bn: Dictionary = {
     contact: 'যোগাযোগ',
     privacy: 'প্রাইভেসি পলিসি',
     tradeLicense: 'ট্রেড লাইসেন্স নং',
+    dbid: 'ডিজিটাল বিজনেস আইডি',
+    registered: 'নিবন্ধিত প্রতিষ্ঠান',
     italy: 'ইতালি',
     italyAddress: 'Via Benedetto Bordoni, 24, 00176 Roma RM, Italy',
     bangladesh: 'বাংলাদেশ',

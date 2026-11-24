@@ -98,8 +98,9 @@ src/lib                 API client, types, formatters and contact details
   and does a full page load, so an address prefetched before the cookie cannot lead back.
   `pageAlternates` (every `generateMetadata`) and the sitemap list the page's languages (`localesForPath`), with `x-default`
   set to its language. A new public page needs an entry in `LANGUAGE_PAGES`.
-- The trade license number (`contact.tradeLicense`, Contact & Links → Business Details) shows as a badge in the footer's
-  brand column; empty hides it.
+- Registration numbers (Contact & Links → Business Details): the trade license (`contact.tradeLicense`) and the Digital
+  Business ID (`contact.dbid`) show together in a "Registered business" card in the footer's brand column; an empty one is
+  left out, and the card hides when both are empty.
 - The inquiry form lives in a dialog (`InquiryDialog`). Links that preselect a service use `ServiceLink`, which opens it.
 
 ## Git

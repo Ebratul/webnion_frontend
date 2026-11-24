@@ -1,4 +1,4 @@
-import { BadgeCheck, Mail, MapPin, Phone, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Fingerprint, Landmark, Mail, MapPin, Phone, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Locale } from '@/i18n/config';
@@ -49,6 +49,10 @@ const ContactItem = ({ Icon, label, children }: { Icon: LucideIcon; label: strin
 export const Footer = ({ locale, t, nav, label, contact, brand, navigation, pages }: FooterProps) => {
   // The Privacy Policy link from Contact & Links stays until a privacy page is written here
   const hasPrivacyPage = pages.some((page) => page.slug.includes('privacy'));
+  const registrations = [
+    { key: 'tradeLicense', label: t.tradeLicense, value: contact.tradeLicense, Icon: Landmark },
+    { key: 'dbid', label: t.dbid, value: contact.dbid, Icon: Fingerprint },
+  ].filter((item) => item.value);
 
   return (
     <footer className="site-footer border-t border-line bg-[#faf2e6] dark:bg-surface">
@@ -73,17 +77,28 @@ export const Footer = ({ locale, t, nav, label, contact, brand, navigation, page
                 </li>
               ))}
             </ul>
-            {/* The registered business: a quiet badge under the social links, set under Contact & Links */}
-            {contact.tradeLicense && (
-              <p className="mt-6 inline-flex max-w-full items-center gap-2.5 rounded-full border border-line bg-fg/[0.03] py-1.5 pl-2 pr-4 text-xs dark:bg-white/[0.03]">
-                <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-tint text-accent">
-                  <BadgeCheck className="size-3.5" />
-                </span>
-                <span className={`min-w-0 ${textClass}`}>
-                  <RichText text={t.tradeLicense} />{' '}
-                  <span translate="no" className="font-semibold tabular-nums text-fg [overflow-wrap:anywhere] [&:lang(en)]:tracking-[0.02em]">{contact.tradeLicense}</span>
-                </span>
-              </p>
+            {/* The registered business: its registration numbers in one quiet card under the social links, each set under
+                Contact & Links → Business Details and left out while empty */}
+            {registrations.length > 0 && (
+              <div className="mt-7 max-w-sm overflow-hidden rounded-2xl border border-line bg-fg/[0.025] dark:bg-white/[0.025]">
+                <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-[0.6875rem] font-semibold uppercase text-accent [&:lang(en)]:tracking-[0.14em]">
+                  <BadgeCheck aria-hidden className="size-3.5 shrink-0" />
+                  <RichText text={t.registered} />
+                </p>
+                <dl className="divide-y divide-line">
+                  {registrations.map(({ key, label: name, value, Icon }) => (
+                    <div key={key} className="relative py-3 pl-[3.75rem] pr-4">
+                      <dt className={`text-xs ${textClass}`}>
+                        <span aria-hidden className="absolute left-4 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-tint text-accent">
+                          <Icon className="size-4" />
+                        </span>
+                        <RichText text={name} />
+                      </dt>
+                      <dd translate="no" className="mt-0.5 text-sm font-semibold tabular-nums text-fg [overflow-wrap:anywhere] [&:lang(en)]:tracking-[0.02em]">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             )}
           </div>
 

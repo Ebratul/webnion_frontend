@@ -25,9 +25,10 @@ const CONTACT_SECTIONS: { title: string; description: string; fields: { name: ke
   },
   {
     title: 'Business Details',
-    description: 'Shown in the footer, under the company description.',
+    description: 'Registration numbers, shown together in the footer under the company description.',
     fields: [
       { name: 'tradeLicense', label: 'Trade License number', hint: 'For example 20266916394000061. Leave empty to hide it.' },
+      { name: 'dbid', label: 'Digital Business ID (DBID)', hint: 'As printed on the DBID certificate. Leave empty to hide it.' },
     ],
   },
   {

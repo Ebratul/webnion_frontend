@@ -10,8 +10,10 @@ export const DEFAULT_CONTACT = {
   facebook: 'https://www.facebook.com/meetwebnion',
   instagram: 'https://www.instagram.com/meetwebnion/',
   privacy: 'https://webnion.com/p/privacy-policy',
-  // Shown in the footer; empty hides it
+  // Registration numbers shown in the footer; empty hides them
   tradeLicense: '20266916394000061',
+  // Digital Business ID, set under Contact & Links once issued
+  dbid: '',
 };
 
 export const DEFAULT_IMAGES = {
