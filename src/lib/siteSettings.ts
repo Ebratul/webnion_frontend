@@ -2,11 +2,11 @@ import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import { cache } from 'react';
 import type { Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
-import { REVALIDATE_SECONDS } from './api';
+import { getCustomPages, REVALIDATE_SECONDS } from './api';
 import { DEFAULT_TAKA_PRICES, type TakaPrices } from './format';
 import { buildContact, DEFAULT_BRAND, DEFAULT_CONTACT, DEFAULT_IMAGES } from './site';
 import { defaultNavigation, localizeLinks, withCurrentPaths, withSavedUpdates, type NavigationSettings } from './navigation';
-import { localesForPath, settingFor, type PageLanguages } from './pageLanguages';
+import { localesForPath, settingFor, withCustomPages, type PageLanguages } from './pageLanguages';
 import { DEFAULT_PRICING_PAGE, localizePricingPage, type PricingPageSettings } from './pricingPage';
 import { applyTextOverrides, type TextOverrides } from './siteText';
 
@@ -97,7 +97,11 @@ export const getNavigation = cache(async (locale: Locale) => {
 
 export type SiteNavigation = Awaited<ReturnType<typeof getNavigation>>;
 
-export const getPageLanguages = cache(async (): Promise<PageLanguages> => (await getSettings()).languages ?? {});
+// The Languages screen's settings, with custom pages written in one language fixed to it
+export const getPageLanguages = cache(async (): Promise<PageLanguages> => {
+  const [settings, pages] = await Promise.all([getSettings(), getCustomPages('en')]);
+  return withCustomPages(settings.languages ?? {}, pages);
+});
 
 // A page's own address and its language versions for search engines: both, or only its one language when the page has
 // no language button. x-default, the version for everyone else, is the page's language (English when Auto).

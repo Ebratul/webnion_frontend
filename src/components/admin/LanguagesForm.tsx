@@ -11,11 +11,14 @@ import { cardClass, SaveBar } from './ui';
 interface LanguagesFormProps {
   saved: PageLanguages;
   // Custom pages from Website → Pages
-  customPages: { slug: string; title: string }[];
+  // language: a page written in one language is fixed to it on the page itself (Website → Pages → Language)
+  customPages: { slug: string; title: string; language: 'both' | 'en' | 'bn' }[];
 }
 
 interface Row {
   key: string;
+  // Set on the custom page itself, so not changed here
+  fixed?: Locale;
   label: string;
   detail?: string;
   path: string;
@@ -46,15 +49,23 @@ export const LanguagesForm = ({ saved, customPages }: LanguagesFormProps) => {
   const router = useRouter();
   const rows: Row[] = [
     ...LANGUAGE_PAGES.map((page) => ({ key: page.key, label: page.label, detail: 'detail' in page ? page.detail : undefined, path: page.path })),
-    ...customPages.map((page) => ({ key: customPageKey(page.slug), label: page.title, detail: 'custom page', path: `/${page.slug}` })),
+    ...customPages.map((page) => ({
+      key: customPageKey(page.slug),
+      label: page.title,
+      detail: 'custom page',
+      path: `/${page.slug}`,
+      fixed: page.language === 'en' || page.language === 'bn' ? page.language : undefined,
+    })),
   ];
+  // The pages this screen sets: custom pages written in one language are set on the page
+  const editable = rows.filter((row) => !row.fixed);
   const [settings, setSettings] = useState<Record<string, PageLanguageSetting>>(() => Object.fromEntries(rows.map((row) => [row.key, readSetting(saved[row.key])])));
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const get = (key: string) => settings[key] ?? { button: true, locale: null };
-  const update = (change: (key: string, current: PageLanguageSetting) => PageLanguageSetting, keys = rows.map((row) => row.key)) => {
+  const update = (change: (key: string, current: PageLanguageSetting) => PageLanguageSetting, keys = editable.map((row) => row.key)) => {
     setSettings((current) => ({ ...current, ...Object.fromEntries(keys.map((key) => [key, change(key, current[key] ?? { button: true, locale: null })])) }));
     setDone(false);
     setError(null);
@@ -65,16 +76,16 @@ export const LanguagesForm = ({ saved, customPages }: LanguagesFormProps) => {
   // Auto only exists with the button, so pages without it keep their language
   const setChoice = (choice: Choice, keys?: string[]) => update((_, current) => (choice === 'auto' ? (current.button ? { button: true, locale: null } : current) : { ...current, locale: choice }), keys);
 
-  const allButtons = rows.every((row) => get(row.key).button);
-  const noButtons = rows.every((row) => !get(row.key).button);
-  const allChoice = (choice: Choice) => rows.every((row) => (get(row.key).locale ?? 'auto') === choice);
+  const allButtons = editable.every((row) => get(row.key).button);
+  const noButtons = editable.every((row) => !get(row.key).button);
+  const allChoice = (choice: Choice) => editable.every((row) => (get(row.key).locale ?? 'auto') === choice);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true);
     setError(null);
     // Auto with the button is the default, so only pages that differ from it are stored
-    const languages = Object.fromEntries(rows.map((row) => [row.key, writeSetting(get(row.key))]).filter(([, value]) => value !== 'both'));
+    const languages = Object.fromEntries(editable.map((row) => [row.key, writeSetting(get(row.key))]).filter(([, value]) => value !== 'both'));
     try {
       const response = await fetch('/api/admin/site-settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ languages }) });
       if (response.status === 401) {
@@ -118,6 +129,27 @@ export const LanguagesForm = ({ saved, customPages }: LanguagesFormProps) => {
           const setting = get(row.key);
           const current: Choice = setting.locale ?? 'auto';
           const switchId = `button-${row.key}`;
+          if (row.fixed) {
+            return (
+              <li key={row.key} className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 sm:px-7">
+                <div className="min-w-0 flex-1 basis-64">
+                  <p className="text-sm font-medium">
+                    {row.label}
+                    <span className="font-normal text-muted"> {row.detail}</span>
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted">{NAMES[row.fixed]} only, as it is written in {NAMES[row.fixed]}. The language button is hidden. Change it under Website → Pages.</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex min-h-8 items-center rounded-full border border-line px-3.5 text-xs font-medium text-muted">
+                    {row.fixed === 'bn' ? 'বাংলা' : 'English'} · set on the page
+                  </span>
+                  <a href={`/${row.fixed}${row.path}`} target="_blank" rel="noopener noreferrer" aria-label={`View ${row.label}`} className="grid size-8 place-items-center rounded-full text-muted transition-colors duration-200 hover:text-accent">
+                    <ExternalLink aria-hidden className="size-4" />
+                  </a>
+                </div>
+              </li>
+            );
+          }
           return (
             <li key={row.key} className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 sm:px-7">
               <div className="min-w-0 flex-1 basis-64">

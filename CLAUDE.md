@@ -30,6 +30,9 @@ src/app/[locale]/service, project, products, case-studies   Listing pages. Filte
 src/app/[locale]/[page]    Custom pages from Website → Pages (Privacy Policy, Terms…), at /<locale>/<slug>. Pages marked for the
                         footer are linked in its bottom line; the Contact & Links privacy link shows until a privacy page exists.
                         Pages marked for the header menu follow the menu's own links (`PageShell`, skipping one already there).
+                        Each page is written in বাংলা, English or both (its Language field, `languageField` in lib/admin/resources.ts:
+                        the form shows and requires only that language's boxes). A page in one language is fixed to it, like
+                        `bn-only` / `en-only` under Languages (`withCustomPages`); a page in both needs both and has the button.
                         Past nine links the header keeps the menu button up to 1536px so the links never reach the buttons
 src/app/admin           Admin panel with its own root layout. Screens are built from lib/admin/resources.ts
 src/app/api/admin       Login, logout and a proxy that adds the token from an httpOnly cookie to API calls

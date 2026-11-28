@@ -55,7 +55,7 @@ export default async function CustomPageView({ params }: PageProps) {
           <span>
             <RichText text={t.updated} />: <time dateTime={page.updatedAt}><RichText text={formatDate(page.updatedAt, locale)} /></time>
           </span>
-          {page.contentLocale !== locale && <span lang="bn"><RichText text={t.englishOnly} /></span>}
+          {page.language === 'both' && page.contentLocale !== locale && <span lang="bn"><RichText text={t.englishOnly} /></span>}
         </p>
 
         <article lang={page.contentLocale} className="mt-6 rounded-3xl border border-line bg-surface p-6 sm:p-8">

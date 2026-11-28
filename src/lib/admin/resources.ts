@@ -55,9 +55,22 @@ export interface Resource {
   rowBadge?: (row: Row) => string | null;
   // The public page for this record, opened from the list
   publicHref?: (row: Row) => string;
+  // A select field holding 'en', 'bn' or 'both': the record is written in that language, so its translated fields only
+  // show, and are only required, in it
+  languageField?: string;
 }
 
 const en = (value: unknown) => (value as LocalizedValue | null)?.en ?? '';
+const bn = (value: unknown) => (value as LocalizedValue | null)?.bn ?? '';
+const PAGE_LANGUAGE_LABELS: Record<string, string> = { en: 'English', bn: 'বাংলা', both: 'বাংলা & English' };
+
+// The language a record is written in, when its resource has a language field: 'en', 'bn' or 'both'
+export type RecordLanguage = 'en' | 'bn' | 'both';
+export const recordLanguage = (resource: Resource, values: Row): RecordLanguage | null => {
+  if (!resource.languageField) return null;
+  const value = values[resource.languageField];
+  return value === 'en' || value === 'bn' ? value : 'both';
+};
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
 
 const visibility: Field = { name: 'isActive', label: 'Show on website', type: 'checkbox', hint: 'Turn off to hide this without deleting it.' };
@@ -340,17 +353,30 @@ export const RESOURCES: Resource[] = [
     sortable: true,
     canCreate: true,
     canDelete: true,
-    rowTitle: (row) => en(row.title),
-    rowSubtitle: (row) => [`/${text(row.slug)}`, row.inHeader ? 'In the header menu' : '', row.inFooter ? 'In the footer' : ''].filter(Boolean).join(' · '),
+    rowTitle: (row) => en(row.title) || bn(row.title),
+    rowSubtitle: (row) =>
+      [`/${text(row.slug)}`, PAGE_LANGUAGE_LABELS[text(row.language) || 'en'], row.inHeader ? 'In the header menu' : '', row.inFooter ? 'In the footer' : ''].filter(Boolean).join(' · '),
     rowBadge: (row) => (row.isActive === false ? 'Hidden' : null),
-    publicHref: (row) => `/en/${text(row.slug)}`,
+    publicHref: (row) => `/${text(row.language) === 'bn' ? 'bn' : 'en'}/${text(row.slug)}`,
+    languageField: 'language',
     sections: [
       {
         title: 'Page',
-        description: 'Bangla is optional. Without it, Bangla readers see the English text.',
+        description: 'Choose the language first. A page in one language is shown only in it, without the language button. A page in both needs both, and visitors switch between them with the language button.',
         fields: [
+          {
+            name: 'language',
+            label: 'Language',
+            type: 'select',
+            required: true,
+            options: [
+              { value: 'bn', label: 'বাংলা (Bangla only)' },
+              { value: 'en', label: 'English (English only)' },
+              { value: 'both', label: 'বাংলা & English (with the language button)' },
+            ],
+          },
           { name: 'title', label: 'Title', type: 'localized', required: true, hint: 'For example: Privacy Policy' },
-          { name: 'slug', label: 'Page address', type: 'slug', from: 'title', required: true, hint: 'The page opens at /en/this-text and /bn/this-text, for example privacy-policy' },
+          { name: 'slug', label: 'Page address', type: 'slug', from: 'title', required: true, hint: 'Lowercase English letters, numbers and dashes, for example privacy-policy. The page opens at /en/this-text or /bn/this-text.' },
           { name: 'summary', label: 'Short introduction', type: 'localizedTextarea', hint: 'One or two sentences under the title. Search engines show it too.' },
         ],
       },
@@ -722,7 +748,7 @@ const NEW_DEFAULTS: Record<string, Row> = {
   'pricing-plans': { currency: 'USD' },
   users: { role: 'EDITOR', isActive: true },
   // Most pages written here are legal pages, which belong in the footer
-  pages: { inFooter: true, inHeader: false },
+  pages: { language: 'en', inFooter: true, inHeader: false },
 };
 
 const EMPTY_BY_TYPE = (field: Field): unknown => {
@@ -794,6 +820,7 @@ export interface FormResult {
 export const toPayload = (resource: Resource, values: Row, isNew: boolean): FormResult => {
   const payload: Row = {};
   const errors: Record<string, string> = {};
+  const language = recordLanguage(resource, values);
 
   for (const field of allFields(resource)) {
     if (field.type === 'readonly') continue;
@@ -812,6 +839,18 @@ export const toPayload = (resource: Resource, values: Row, isNew: boolean): Form
         const { en: english, bn } = value as LocalizedValue;
         const enText = english.trim();
         const bnText = bn.trim();
+        if (language === 'en' || language === 'bn') {
+          // Written in one language: only that one is kept
+          const own = language === 'en' ? enText : bnText;
+          if (own) payload[field.name] = language === 'en' ? { en: own, bn: '' } : { en: '', bn: own };
+          else if (field.required) errors[field.name] = `${field.label} is required in ${language === 'en' ? 'English' : 'Bangla'}`;
+          else payload[field.name] = null;
+          break;
+        }
+        if (language === 'both' && field.required && (!enText || !bnText)) {
+          errors[field.name] = `${field.label} is required in ${enText ? 'Bangla' : 'English'}`;
+          break;
+        }
         if (!enText && !bnText) {
           if (field.required) errors[field.name] = missing;
           else payload[field.name] = null;
@@ -825,6 +864,17 @@ export const toPayload = (resource: Resource, values: Row, isNew: boolean): Form
         const blocks = value as Record<'en' | 'bn', Block[]>;
         const english = cleanBlocks(blocks.en);
         const bangla = cleanBlocks(blocks.bn);
+        if (language === 'en' || language === 'bn') {
+          const own = language === 'en' ? english : bangla;
+          if (own.length > 0) payload[field.name] = { [language]: own };
+          else if (field.required) errors[field.name] = `Add at least one block in ${language === 'en' ? 'English' : 'Bangla'}`;
+          else payload[field.name] = null;
+          break;
+        }
+        if (language === 'both' && field.required && (english.length === 0 || bangla.length === 0)) {
+          errors[field.name] = `Add at least one block in ${english.length === 0 ? 'English' : 'Bangla'}`;
+          break;
+        }
         if (english.length === 0) {
           if (field.required) errors[field.name] = 'Add at least one block in English';
           else if (bangla.length > 0) errors[field.name] = 'Add the English version first';

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import {
   getResource,
+  recordLanguage,
   slugify,
   toFormValues,
   toPayload,
@@ -108,6 +109,10 @@ export const ResourceForm = ({ resourceKey, row, nextSortOrder }: ResourceFormPr
     }
   };
 
+  // For a record written in one language, translated fields show only that language
+  const language = recordLanguage(resource, values);
+  const only = language === 'en' || language === 'bn' ? language : undefined;
+
   const renderControl = (field: Field, id: string) => {
     const value = values[field.name];
     const text = String(value ?? '');
@@ -116,9 +121,9 @@ export const ResourceForm = ({ resourceKey, row, nextSortOrder }: ResourceFormPr
     switch (field.type) {
       case 'localized':
       case 'localizedTextarea':
-        return <LocalizedField id={id} multiline={field.type === 'localizedTextarea'} suggestions={field.suggestions} value={value as LocalizedValue} onChange={(next) => setValue(field, next)} />;
+        return <LocalizedField id={id} multiline={field.type === 'localizedTextarea'} suggestions={field.suggestions} only={only} value={value as LocalizedValue} onChange={(next) => setValue(field, next)} />;
       case 'blocks':
-        return <BlocksField value={value as Record<'en' | 'bn', Block[]>} onChange={(next) => setValue(field, next)} />;
+        return <BlocksField only={only} bothRequired={language === 'both' && field.required} value={value as Record<'en' | 'bn', Block[]>} onChange={(next) => setValue(field, next)} />;
       case 'features':
         return <FeaturesField value={value as LocalizedValue[]} onChange={(next) => setValue(field, next)} />;
       case 'image':

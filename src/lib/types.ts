@@ -166,6 +166,8 @@ export interface HomeData {
 export interface CustomPage {
   id: string;
   slug: string;
+  // 'en' or 'bn' for a page written in one language (no language button), 'both' for one in both
+  language: 'both' | 'en' | 'bn';
   title: string;
   summary: string;
   inFooter: boolean;

@@ -153,7 +153,8 @@ export const FormatPreview = ({ value, lang }: { value: string; lang?: string })
     </div>
   ) : null;
 
-export const LocalizedField = ({ value, onChange, multiline, id, suggestions }: ValueProps<LocalizedValue> & { multiline?: boolean; id: string; suggestions?: LocalizedValue[] }) => {
+// only: the record is written in one language, so only that box shows (see languageField in lib/admin/resources.ts)
+export const LocalizedField = ({ value, onChange, multiline, id, suggestions, only }: ValueProps<LocalizedValue> & { multiline?: boolean; id: string; suggestions?: LocalizedValue[]; only?: 'en' | 'bn' }) => {
   const Control = multiline ? 'textarea' : 'input';
   const extra = multiline ? { rows: 4 } : {};
   const lists = suggestions?.length && !multiline;
@@ -165,8 +166,8 @@ export const LocalizedField = ({ value, onChange, multiline, id, suggestions }: 
   };
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <div>
+    <div className={`grid gap-4 ${only ? '' : 'sm:grid-cols-2'}`}>
+      <div hidden={only === 'bn'}>
         <label htmlFor={`${id}-en`} className="mb-1.5 block text-xs text-muted">English</label>
         <Control id={`${id}-en`} value={value.en} list={lists ? `${id}-en-list` : undefined} onChange={(event) => onEnglish(event.target.value)} className={inputClass} {...extra} />
         <FormatPreview value={value.en} />
@@ -176,14 +177,14 @@ export const LocalizedField = ({ value, onChange, multiline, id, suggestions }: 
           </datalist>
         )}
       </div>
-      <div>
+      <div hidden={only === 'en'}>
         <label htmlFor={`${id}-bn`} className="mb-1.5 block text-xs text-muted">বাংলা</label>
         <Control
           id={`${id}-bn`}
           lang="bn"
           value={value.bn}
           onChange={(event) => onChange({ ...value, bn: event.target.value })}
-          placeholder={value.en ? 'Empty uses the English text' : undefined}
+          placeholder={value.en && !only ? 'Empty uses the English text' : undefined}
           className={inputClass}
           {...extra}
         />
@@ -288,9 +289,11 @@ const BlockBody = ({ block, onChange, id, lang }: { block: Block; onChange: (blo
   );
 };
 
-export const BlocksField = ({ value, onChange }: ValueProps<Record<'en' | 'bn', Block[]>>) => {
+// only: the record is written in one language, so the language tabs give way to that language's blocks
+export const BlocksField = ({ value, onChange, only, bothRequired }: ValueProps<Record<'en' | 'bn', Block[]>> & { only?: 'en' | 'bn'; bothRequired?: boolean }) => {
   const baseId = useId();
-  const [lang, setLang] = useState<'en' | 'bn'>('en');
+  const [picked, setLang] = useState<'en' | 'bn'>('en');
+  const lang = only ?? picked;
   const blocks = value[lang];
   const setBlocks = (next: Block[]) => onChange({ ...value, [lang]: next });
 
@@ -302,7 +305,7 @@ export const BlocksField = ({ value, onChange }: ValueProps<Record<'en' | 'bn', 
 
   return (
     <div>
-      <div role="tablist" aria-label="Language" className="mb-4 inline-flex rounded-full border border-line p-1">
+      <div role="tablist" aria-label="Language" hidden={Boolean(only)} className="mb-4 inline-flex rounded-full border border-line p-1">
         {(['en', 'bn'] as const).map((code) => (
           <button
             key={code}
@@ -317,13 +320,16 @@ export const BlocksField = ({ value, onChange }: ValueProps<Record<'en' | 'bn', 
         ))}
       </div>
 
-      {lang === 'bn' && value.bn.length === 0 && (
+      {!only && !bothRequired && lang === 'bn' && value.bn.length === 0 && (
         <p className="mb-4 text-xs text-muted">Optional. While this is empty, the Bangla site shows the English article.</p>
+      )}
+      {bothRequired && value[lang === 'en' ? 'bn' : 'en'].length === 0 && value[lang].length > 0 && (
+        <p className="mb-4 text-xs text-muted">Write the {lang === 'en' ? 'Bangla' : 'English'} version too: this page is in both languages.</p>
       )}
 
       {blocks.length === 0 && (
         <p className="rounded-xl border border-dashed border-white/15 px-5 py-8 text-center text-sm text-muted">
-          {lang === 'en' ? 'Nothing written yet. Start with a heading or a paragraph below.' : 'No Bangla blocks yet.'}
+          {lang === 'en' || only ? 'Nothing written yet. Start with a heading or a paragraph below.' : 'No Bangla blocks yet.'}
         </p>
       )}
 

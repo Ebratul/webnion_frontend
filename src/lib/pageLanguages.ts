@@ -63,5 +63,13 @@ export const localesForPath = (languages: PageLanguages, path: string): Locale[]
   return setting.button ? [...LOCALES] : [setting.locale!];
 };
 
+// A custom page written in one language (Website → Pages → Language) is in that language only, whatever the Languages
+// screen says; a page in both keeps the Languages setting
+export const withCustomPages = (languages: PageLanguages, pages: { slug: string; language?: string }[]): PageLanguages => {
+  const fixed = pages.filter((page) => page.language === 'en' || page.language === 'bn');
+  if (fixed.length === 0) return languages;
+  return { ...languages, ...Object.fromEntries(fixed.map((page) => [customPageKey(page.slug), `${page.language}-only` as PageLanguage])) };
+};
+
 // The address without its language: '/en/project/abc' → '/project/abc', '/bn' → ''
 export const withoutLocale = (pathname: string) => pathname.replace(/^\/(?:en|bn)(?=\/|$)/, '');

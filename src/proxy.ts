@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { DEFAULT_LOCALE, LOCALE_COOKIE, PAGE_LOCALE_COOKIE, isLocale } from '@/i18n/config';
 import { ADMIN_COOKIE, ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
-import { settingFor, withoutLocale, type PageLanguages } from '@/lib/pageLanguages';
+import { settingFor, withCustomPages, withoutLocale, type PageLanguages } from '@/lib/pageLanguages';
 
 // The language the visitor last chose with the language button, used where a page leaves the language open (Auto on the
 // homepage)
@@ -43,12 +43,16 @@ const LANGUAGES_TTL = 30_000;
 let languages: { value: PageLanguages; at: number } | null = null;
 let loading: Promise<PageLanguages> | null = null;
 
+// The Languages screen's settings, plus custom pages written in one language, which are fixed to it
 const loadLanguages = () => {
-  loading ??= fetch(`${process.env.API_URL}/site-settings`, { cache: 'no-store', signal: AbortSignal.timeout(2500) })
-    .then(async (response) => {
-      if (!response.ok) throw new Error(`Site settings API responded with ${response.status}`);
-      const body: { data?: { languages?: PageLanguages | null } } = await response.json();
-      languages = { value: body.data?.languages ?? {}, at: Date.now() };
+  const get = async <T,>(path: string): Promise<T> => {
+    const response = await fetch(`${process.env.API_URL}${path}`, { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+    if (!response.ok) throw new Error(`${path} responded with ${response.status}`);
+    return ((await response.json()) as { data: T }).data;
+  };
+  loading ??= Promise.all([get<{ languages?: PageLanguages | null }>('/site-settings'), get<{ slug: string; language?: string }[]>('/pages?locale=en').catch(() => [])])
+    .then(([settings, pages]) => {
+      languages = { value: withCustomPages(settings.languages ?? {}, pages), at: Date.now() };
       return languages.value;
     })
     .catch(() => {
