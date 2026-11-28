@@ -169,6 +169,8 @@ export interface CustomPage {
   title: string;
   summary: string;
   inFooter: boolean;
+  // Linked in the header menu, after the menu's own links
+  inHeader: boolean;
   updatedAt: string;
 }
 

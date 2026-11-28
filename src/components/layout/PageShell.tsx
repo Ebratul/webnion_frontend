@@ -21,6 +21,15 @@ export const PageShell = async ({ locale, children }: { locale: Locale; children
     getPageLanguages(),
   ]);
 
+  // The menu's own links, then custom pages marked "Link in the header menu" that it does not already have
+  const headerLinks = [
+    ...navigation.header,
+    ...pages
+      .filter((page) => page.inHeader)
+      .map((page) => ({ label: page.title, href: `/${locale}/${page.slug}`, external: false }))
+      .filter((page) => !navigation.header.some((link) => link.href === page.href)),
+  ];
+
   return (
     <>
       <ReplayOnNavigate />
@@ -30,7 +39,7 @@ export const PageShell = async ({ locale, children }: { locale: Locale; children
       >
         <RichText text={t.a11y.skipToContent} />
       </a>
-      <Header locale={locale} nav={t.nav} a11y={t.a11y} brand={brand} links={navigation.header} button={navigation.headerButton} contact={{ email: contact.email, phone: contact.phoneBd, phoneLabel: contact.phoneBdLabel }} socials={navigation.socials} languages={languages} />
+      <Header locale={locale} nav={t.nav} a11y={t.a11y} brand={brand} links={headerLinks} button={navigation.headerButton} contact={{ email: contact.email, phone: contact.phoneBd, phoneLabel: contact.phoneBdLabel }} socials={navigation.socials} languages={languages} />
       <main id="main">{children}</main>
       <Footer locale={locale} t={t.footer} nav={t.nav} label={t.a11y.footerNav} contact={contact} brand={brand} navigation={navigation} pages={pages.filter((page) => page.inFooter)} />
       {options.whatsappButton && <WhatsAppButton label={t.a11y.whatsapp} href={contact.whatsapp} />}

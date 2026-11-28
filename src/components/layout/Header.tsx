@@ -69,6 +69,9 @@ const DrawerLinks = memo(function DrawerLinks({ links, pathname, locale, onNavig
 export const Header = ({ locale, nav, a11y, brand, links, button, contact, socials, languages }: HeaderProps) => {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // Nine links fit beside the buttons from 1280px. A longer menu (custom pages added to it) keeps the menu button up to
+  // 1536px, so the links never run into the buttons.
+  const crowded = links.length > 9;
   const languageButton = settingFor(languages, withoutLocale(pathname)).button;
   const drawer = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -147,7 +150,7 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
       <div className="container-page flex h-[4.5rem] items-center justify-between gap-2 sm:gap-4 xl:h-20">
         <Logo locale={locale} brand={brand} />
 
-        <nav aria-label={plainText(a11y.primaryNav)} className="hidden xl:block">
+        <nav aria-label={plainText(a11y.primaryNav)} className={`hidden ${crowded ? '2xl:block' : 'xl:block'}`}>
           <ul className="flex items-center gap-3.5">
             {links.map((link) => (
               <li key={`${link.href}-${link.label}`}>
@@ -172,7 +175,7 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={plainText(open ? a11y.closeMenu : a11y.openMenu)}
-            className="grid size-9 place-items-center rounded-full bg-primary text-white transition-colors duration-200 hover:bg-primary-hover sm:size-10 xl:hidden"
+            className={`grid size-9 place-items-center rounded-full bg-primary text-white transition-colors duration-200 hover:bg-primary-hover sm:size-10 ${crowded ? '2xl:hidden' : 'xl:hidden'}`}
           >
             {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
           </button>
@@ -184,7 +187,7 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
     {/* Phones and tablets: the menu slides in from the right over a dimmed page. It stays in the page while
         closed, hidden and out of the tab order, so it can slide out again instead of vanishing. Numbered links in large
         type, then the ways to get in touch and the main button, kept at the foot so the thumb finds them. */}
-    <div className="xl:hidden">
+    <div className={crowded ? '2xl:hidden' : 'xl:hidden'}>
       <div
         aria-hidden
         onClick={() => setOpen(false)}

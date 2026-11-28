@@ -341,7 +341,7 @@ export const RESOURCES: Resource[] = [
     canCreate: true,
     canDelete: true,
     rowTitle: (row) => en(row.title),
-    rowSubtitle: (row) => [`/${text(row.slug)}`, row.inFooter ? 'In the footer' : ''].filter(Boolean).join(' · '),
+    rowSubtitle: (row) => [`/${text(row.slug)}`, row.inHeader ? 'In the header menu' : '', row.inFooter ? 'In the footer' : ''].filter(Boolean).join(' · '),
     rowBadge: (row) => (row.isActive === false ? 'Hidden' : null),
     publicHref: (row) => `/en/${text(row.slug)}`,
     sections: [
@@ -358,6 +358,7 @@ export const RESOURCES: Resource[] = [
       {
         title: 'Visibility',
         fields: [
+          { name: 'inHeader', label: 'Link in the header menu', type: 'checkbox', hint: 'Adds the page to the menu at the top of every page, after the links set under Menu & Footer. Keep the menu short: one or two pages at most.' },
           { name: 'inFooter', label: 'Link in the footer', type: 'checkbox', hint: 'Shows the page in the bottom line of the footer, next to the copyright. Right for Privacy Policy and Terms.' },
           visibility,
         ],
@@ -721,7 +722,7 @@ const NEW_DEFAULTS: Record<string, Row> = {
   'pricing-plans': { currency: 'USD' },
   users: { role: 'EDITOR', isActive: true },
   // Most pages written here are legal pages, which belong in the footer
-  pages: { inFooter: true },
+  pages: { inFooter: true, inHeader: false },
 };
 
 const EMPTY_BY_TYPE = (field: Field): unknown => {

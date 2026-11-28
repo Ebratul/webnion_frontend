@@ -28,7 +28,9 @@ src/app/[locale]/service, project, products, case-studies   Listing pages. Filte
                         Category words in `lib/projectTypes.ts`, so there is no separate field. Case Studies filter by their categories.
                         Both use `FilterChips`: one sideways-scrolling row on phones on the 20px gutter, wrapped and centred from 640px
 src/app/[locale]/[page]    Custom pages from Website → Pages (Privacy Policy, Terms…), at /<locale>/<slug>. Pages marked for the
-                        footer are linked in its bottom line; the Contact & Links privacy link shows until a privacy page exists
+                        footer are linked in its bottom line; the Contact & Links privacy link shows until a privacy page exists.
+                        Pages marked for the header menu follow the menu's own links (`PageShell`, skipping one already there).
+                        Past nine links the header keeps the menu button up to 1536px so the links never reach the buttons
 src/app/admin           Admin panel with its own root layout. Screens are built from lib/admin/resources.ts
 src/app/api/admin       Login, logout and a proxy that adds the token from an httpOnly cookie to API calls
 src/proxy.ts            Applies Website → Languages (cached 30 seconds): every page with a set language opens in it; the language
