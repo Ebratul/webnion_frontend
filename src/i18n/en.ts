@@ -395,9 +395,9 @@ export const en = {
   },
   footer: {
     about: 'Webnion is a web design agency creating fast, modern, and scalable websites that help businesses grow and succeed online.',
-    quickLinks: 'Quick Links',
+    quickLinks: 'Business Resources',
     company: 'Company',
-    services: 'Services',
+    services: 'Policies & Support',
     contact: 'Contact Us',
     privacy: 'Privacy Policy',
     tradeLicense: 'Trade License No.',
