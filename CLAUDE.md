@@ -79,7 +79,7 @@ src/lib                 API client, types, formatters and contact details
   not the generic `ResourceForm`. It still uses the blog-posts entry in `lib/admin/resources.ts` for loading and saving.
 - Admin AI screens: AI Settings (`AiSettingsForm`, keys are typed but never shown back), AI Studio (`AiStudio`: outline,
   draft, pictures, Bangla), Auto Posting (`AutoPosting`, `/admin/auto-posting`: the schedule switch, hours apart, length and
-  pictures, then the topic list to add to, tick, edit, order, delete and retry; it refreshes itself while a post is being
+  pictures, Post now, then the topic list to add to, tick, edit, order, delete and retry; it refreshes itself while a post is being
   written), AI Usage, and the Blog resource. A post's category is chosen with `CategoryPicker` (the categories in use, or a
   new one with its English and Bangla names) in `BlogPostForm`, AI Studio and Auto Posting. The admin proxy allows `ai` and `blog-posts` and has a
   five-minute limit for AI Studio. AI Settings sends the built-in site text (`lib/admin/siteTextDocuments.ts`) to the API

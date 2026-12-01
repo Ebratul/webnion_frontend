@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, ArrowDown, ArrowUp, CalendarClock, Check, ExternalLink, Loader2, Pencil, Plus, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, CalendarClock, Check, ExternalLink, Loader2, Pencil, Plus, RotateCcw, Send, Sparkles, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
@@ -133,6 +133,20 @@ export const AutoPosting = ({ initial }: { initial: AutoPostOverview }) => {
       patch.enabled === true ? 'Auto Posting is on. The first ticked topic is written within a minute.' : patch.enabled === false ? 'Auto Posting is off.' : 'Schedule saved.',
     );
 
+  // Post now: the next ticked topic is written and published at once, whether the schedule is on or off
+  const postNow = () => {
+    const next = data.topics.find((topic) => topic.selected && topic.status === 'waiting');
+    if (!next || !window.confirm(`Write and publish "${next.topic}" now? It takes a few minutes.`)) return;
+    void act(
+      'now',
+      async () => {
+        const overview = await call<AutoPostOverview>('/run', 'POST');
+        if (overview) setData(overview);
+      },
+      data.settings.enabled ? 'Writing the post now. The next scheduled post moves to an interval after this one.' : 'Writing the post now. It is published in a few minutes.',
+    );
+  };
+
   const lines = useMemo(() => newTopics.split('\n').map((line) => line.trim()).filter((line) => line.length >= 3), [newTopics]);
   const addTopics = () =>
     act(
@@ -184,10 +198,10 @@ export const AutoPosting = ({ initial }: { initial: AutoPostOverview }) => {
   const { settings, ready } = data;
   const changed = schedule.intervalHours !== settings.intervalHours || schedule.length !== settings.length || schedule.pictures !== settings.pictures;
 
-  const status = !settings.enabled
-    ? 'Off. Turn it on to start posting the ticked topics.'
-    : running
-      ? 'Writing a post now. It takes a few minutes: article, pictures, then Bangla, then it is published.'
+  const status = running
+    ? 'Writing a post now. It takes a few minutes: article, pictures, then Bangla, then it is published.'
+    : !settings.enabled
+      ? 'Off. Turn it on to start posting the ticked topics, or press Post now for one.'
       : queued === 0
         ? 'On, but no ticked topics are waiting. Add or tick topics below and the next one is posted within a minute.'
         : `On. Next post ${when(settings.nextRunAt) || 'within a minute'}, then ${intervalLabel(settings.intervalHours).toLowerCase()}. ${queued} topic${queued > 1 ? 's' : ''} waiting${queued > 1 ? `, enough until about ${lastPost(settings.nextRunAt, queued, settings.intervalHours)}` : ''}.`;
@@ -261,6 +275,16 @@ export const AutoPosting = ({ initial }: { initial: AutoPostOverview }) => {
           <button type="button" disabled={!changed || busy === 'schedule'} onClick={() => saveSchedule({ intervalHours: schedule.intervalHours, length: schedule.length, pictures: schedule.pictures })} className={primaryButton}>
             {busy === 'schedule' ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Check aria-hidden className="size-4" />}
             Save schedule
+          </button>
+          <button
+            type="button"
+            disabled={busy === 'now' || running || !ready.writing || !data.topics.some((topic) => topic.selected && topic.status === 'waiting')}
+            onClick={postNow}
+            title={running ? 'A post is being written right now' : undefined}
+            className={quietButton}
+          >
+            {busy === 'now' ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Send aria-hidden className="size-4" />}
+            Post now
           </button>
           <p className="text-xs text-muted">
             Each post is written in English, illustrated, translated into Bangla and published on its own. At most {ready.postsPerDay} a day (AI Settings).
