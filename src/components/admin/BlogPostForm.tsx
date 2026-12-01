@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import { ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
 import { getResource, slugify, toFormValues, toPayload, type Block, type LocalizedValue } from '@/lib/admin/resources';
 import { SITE_URL } from '@/lib/site';
+import { CategoryPicker } from './CategoryPicker';
 import { BlocksField, useUpload } from './fields';
 import { cardClass, inputClass, SaveBar } from './ui';
 
@@ -266,30 +267,17 @@ export const useBlogCategories = () => {
   return categories;
 };
 
-// One main subject per post, in both languages. Picking a known English name fills in its Bangla name too.
+// One main subject per post, in both languages: picked from the categories in use, or a new one (CategoryPicker)
 const CategoryField = ({ value, onChange }: { value: LocalizedValue; onChange: (next: LocalizedValue) => void }) => {
   const known = useBlogCategories();
-  const listId = 'blog-category-options';
-  const pick = (english: string) => {
-    const match = known.find((category) => category.en.toLowerCase() === english.trim().toLowerCase());
-    onChange(match && !value.bn.trim() ? { en: english, bn: match.bn } : { ...value, en: english });
-  };
   return (
     <div>
-      <label htmlFor="field-category-en" className={`${smallLabel} flex items-center gap-1.5`}>
+      <label htmlFor="field-category" className={`${smallLabel} flex items-center gap-1.5`}>
         <FileText aria-hidden className="size-3" />
         Category
       </label>
-      <div className="grid gap-2">
-        <input id="field-category-en" list={listId} value={value.en} maxLength={60} onChange={(event) => pick(event.target.value)} placeholder="E-commerce" autoComplete="off" className={inputClass} />
-        <input id="field-category-bn" lang="bn" value={value.bn} maxLength={60} onChange={(event) => onChange({ ...value, bn: event.target.value })} placeholder="বাংলায় (ঐচ্ছিক)" aria-label="Category in Bangla" className={inputClass} />
-      </div>
-      <datalist id={listId}>
-        {known.map((category) => (
-          <option key={category.en} value={category.en} />
-        ))}
-      </datalist>
-      <p className="mt-1.5 text-[0.7rem] leading-relaxed text-muted">Groups posts on the Insights page. Pick one you used before to keep them together.</p>
+      <CategoryPicker id="field-category" value={value} onChange={onChange} known={known} emptyLabel="No category" />
+      <p className="mt-1.5 text-[0.7rem] leading-relaxed text-muted">Groups posts on the Insights page. Pick one you used before to keep them together, or add a new one.</p>
     </div>
   );
 };

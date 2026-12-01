@@ -6,7 +6,9 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
+import type { LocalizedValue } from '@/lib/admin/resources';
 import { useBlogCategories } from './BlogPostForm';
+import { CategoryPicker } from './CategoryPicker';
 import { inputClass, labelClass } from './fields';
 import { cardClass, cardPadding, primaryButton, quietButton } from './ui';
 
@@ -73,8 +75,8 @@ export const AiStudio = ({ ready, maxPictures, isAdmin }: StudioProps) => {
   const id = useId();
   const [brief, setBrief] = useState({ topic: '', audience: '', tone: '', length: 'medium', keywords: '', notes: '' });
   const [languages, setLanguages] = useState<'en' | 'both'>('both');
-  // Saved on the draft as its Insights category
-  const [category, setCategory] = useState('');
+  // Saved on the draft as its Insights category; left empty, the AI picks one in use or names a new one
+  const [category, setCategory] = useState<LocalizedValue>({ en: '', bn: '' });
   const knownCategories = useBlogCategories();
   const [pictures, setPictures] = useState(Math.min(3, maxPictures));
   const [outline, setOutline] = useState<Outline | null>(null);
@@ -147,7 +149,7 @@ export const AiStudio = ({ ready, maxPictures, isAdmin }: StudioProps) => {
       const response = await fetch('/api/admin/ai/studio/write', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ brief: briefPayload(), outline: { title: outline.title.trim(), angle: outline.angle.trim(), sections }, languages: languages === 'both' ? ['en', 'bn'] : ['en'], maxPictures: ready.pictures && ready.image ? pictures : 0, ...(category.trim() ? { category: category.trim() } : {}) }),
+        body: JSON.stringify({ brief: briefPayload(), outline: { title: outline.title.trim(), angle: outline.angle.trim(), sections }, languages: languages === 'both' ? ['en', 'bn'] : ['en'], maxPictures: ready.pictures && ready.image ? pictures : 0, ...(category.en.trim() ? { category: { en: category.en.trim(), bn: category.bn.trim() } } : {}) }),
       });
       if (handle401(response)) return;
       if (!response.ok || !response.body) {
@@ -247,13 +249,8 @@ export const AiStudio = ({ ready, maxPictures, isAdmin }: StudioProps) => {
           </div>
           <div>
             <label htmlFor={`${id}-category`} className={labelClass}>Category</label>
-            <input id={`${id}-category`} list={`${id}-categories`} maxLength={60} value={category} onChange={(event) => setCategory(event.target.value)} placeholder="E-commerce" autoComplete="off" className={`${inputClass} mt-1.5`} />
-            <datalist id={`${id}-categories`}>
-              {knownCategories.map((item) => (
-                <option key={item.en} value={item.en} />
-              ))}
-            </datalist>
-            <p className="mt-1.5 text-xs text-muted">Groups the post on the Insights page. Pick one you used before, or type a new one.</p>
+            <CategoryPicker id={`${id}-category`} value={category} onChange={setCategory} known={knownCategories} emptyLabel="Let the AI choose" className="mt-1.5" />
+            <p className="mt-1.5 text-xs text-muted">Groups the post on the Insights page. Pick one you used before, add a new one, or let the AI pick the best fit.</p>
           </div>
           <div>
             <label htmlFor={`${id}-audience`} className={labelClass}>Readers</label>

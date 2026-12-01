@@ -453,6 +453,7 @@ export const bn: Dictionary = {
     by: 'লিখেছেন',
     tags: 'বিষয়',
     allTags: 'সব',
+    categories: 'ক্যাটাগরি',
     empty: 'এখনো কোনো পোস্ট নেই। শিগগিরই আসছে।',
     showMore: 'আরও দেখুন',
     showing: '{total}টি পোস্টের মধ্যে {shown}টি দেখানো হচ্ছে',

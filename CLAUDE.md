@@ -64,7 +64,7 @@ src/lib                 API client, types, formatters and contact details
   the top at once instead of gliding there. Keep it while `html` has `scroll-behavior: smooth`.
 - The theme is set on `<html data-theme>` by an inline script before paint. Changing locale remounts `<html>`, so
   `ThemeToggle` restores it in a layout effect.
-- Insights (the blog): `/[locale]/insights` (topic chips, `?tag=` in the address) and `/[locale]/insights/[slug]` with
+- Insights (the blog): `/[locale]/insights` (category chips, the busiest first, `?category=` in the address, `FilterChips`) and `/[locale]/insights/[slug]` with
   BlogPosting JSON-LD, from `getBlogPosts` and `getBlogPost`. `/blog` addresses redirect there (`next.config.mjs`), and saved
   menus holding `/blog` are shown and saved as `/insights`, and a link still named "Blog" / "ব্লগ" as "Insights" / "ইনসাইটস"
   (`currentPath` and `RENAMED` in `lib/navigation.ts`); names the admin chose are kept. Posts have one category
@@ -78,7 +78,10 @@ src/lib                 API client, types, formatters and contact details
 - Blog posts are edited in `BlogPostForm` (writing column, publishing card, a sticky "Ready to publish" checklist, search preview),
   not the generic `ResourceForm`. It still uses the blog-posts entry in `lib/admin/resources.ts` for loading and saving.
 - Admin AI screens: AI Settings (`AiSettingsForm`, keys are typed but never shown back), AI Studio (`AiStudio`: outline,
-  draft, pictures, Bangla), AI Usage, and the Blog resource. The admin proxy allows `ai` and `blog-posts` and has a
+  draft, pictures, Bangla), Auto Posting (`AutoPosting`, `/admin/auto-posting`: the schedule switch, hours apart, length and
+  pictures, then the topic list to add to, tick, edit, order, delete and retry; it refreshes itself while a post is being
+  written), AI Usage, and the Blog resource. A post's category is chosen with `CategoryPicker` (the categories in use, or a
+  new one with its English and Bangla names) in `BlogPostForm`, AI Studio and Auto Posting. The admin proxy allows `ai` and `blog-posts` and has a
   five-minute limit for AI Studio. AI Settings sends the built-in site text (`lib/admin/siteTextDocuments.ts`) to the API
   so the assistant can answer from it.
 - Email & Storage (`/admin/email-storage`, admins only, `EmailStorageForm`): the SMTP server and Cloudinary, saved through

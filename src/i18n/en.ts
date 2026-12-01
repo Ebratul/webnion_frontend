@@ -454,6 +454,7 @@ export const en = {
     by: 'By',
     tags: 'Topics',
     allTags: 'All',
+    categories: 'Categories',
     empty: 'No posts yet. Check back soon.',
     showMore: 'See More',
     showing: 'Showing {shown} of {total} posts',
