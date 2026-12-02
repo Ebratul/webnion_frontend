@@ -432,7 +432,7 @@ export const AiSettingsForm = ({ data, siteText }: { data: AiSettingsData; siteT
         <Field
           id={`${id}-picture-style`}
           label="House style"
-          hint="Leave empty for premium editorial photography with soft natural light and subtle accents in your brand colour. Or describe your own, for example: clean 3D illustrations, soft pastel lighting, violet and warm orange accents."
+          hint="Leave empty for premium editorial photography. Each post gets its own light, colours and camera angles, so the blog never looks the same twice, and your brand colour shows on each cover's headline. Or describe your own kind of picture, for example: clean 3D illustrations."
         >
           <textarea id={`${id}-picture-style`} rows={3} maxLength={600} value={settings.studio.pictureStyle} onChange={(event) => update('studio', { pictureStyle: event.target.value })} className={inputClass} />
         </Field>
