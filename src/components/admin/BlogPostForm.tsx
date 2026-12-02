@@ -7,6 +7,7 @@ import { ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
 import { getResource, slugify, toFormValues, toPayload, type Block, type LocalizedValue } from '@/lib/admin/resources';
 import { SITE_URL } from '@/lib/site';
 import { CategoryPicker } from './CategoryPicker';
+import { RemakePicturesButton } from './RemakePictures';
 import { BlocksField, useUpload } from './fields';
 import { cardClass, inputClass, SaveBar } from './ui';
 
@@ -484,6 +485,7 @@ export const BlogPostForm = ({ row }: { row?: Row }) => {
               <BilingualInput id="field-coverAlt" value={values.coverAlt} onChange={(next) => set('coverAlt', next)} placeholder="What the picture shows, for screen readers and search engines" limit={300} />
               <FieldError message={errors.coverAlt} />
             </div>
+            {!isNew && <RemakePicturesButton postId={String(row!.id)} blocked={dirty ? 'Save your changes first, then make new pictures.' : undefined} />}
           </Panel>
 
           <Panel

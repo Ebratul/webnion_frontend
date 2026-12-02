@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { MissingPictures } from '@/components/admin/RemakePictures';
 import { ResourceList } from '@/components/admin/ResourceList';
 import { PageHeader } from '@/components/admin/ui';
 import { getResource } from '@/lib/admin/resources';
@@ -22,6 +23,7 @@ export default async function AdminResourcePage({ params }: PageProps) {
   return (
     <>
       <PageHeader title={resource.label} description={resource.description} count={rows.length} />
+      {resource.key === 'blog-posts' && <MissingPictures />}
       <ResourceList resourceKey={resource.key} rows={rows} />
     </>
   );
