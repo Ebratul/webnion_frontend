@@ -2,7 +2,7 @@
 
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent, type MouseEvent } from 'react';
 import type { Locale } from '@/i18n/config';
 import { useOffscreen } from '@/lib/useOffscreen';
 import type { Dictionary } from '@/i18n';
@@ -11,8 +11,8 @@ import { ProjectCard } from '../ui/ProjectCard';
 import { RichText, plainText } from '../ui/RichText';
 
 // One card every two seconds, sliding for part of that time so each card rests before the next move
-const AUTOPLAY_MS = 2000;
-const SLIDE_MS = 800;
+const AUTOPLAY_MS = 4500;
+const SLIDE_MS = 1100;
 // The most cards visible at once. With more projects than this the row loops, using a second copy of the cards.
 const MAX_VISIBLE = 3;
 
@@ -34,6 +34,9 @@ export const ProjectCarousel = ({ locale, projects, viewLabel, exploreLabel, a11
   // Where the running animation will land, so quick repeated clicks add up instead of restarting from the same card
   const landing = useRef<number | null>(null);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const drag = useRef<{ x: number; left: number; pointer: number } | null>(null);
+  const dragged = useRef(false);
+  const [dragging, setDragging] = useState(false);
   const [position, setPosition] = useState(0);
   const [maxPosition, setMaxPosition] = useState(Math.max(count - MAX_VISIBLE, 0));
   // Rows run on their own unless the visitor asks for reduced motion. There is no pause button, by the owner's choice:
@@ -138,7 +141,7 @@ export const ProjectCarousel = ({ locale, projects, viewLabel, exploreLabel, a11
   };
 
   useEffect(() => {
-    if (still || hovering || focused || offscreen || maxPosition === 0) return;
+    if (still || hovering || focused || dragging || offscreen || maxPosition === 0) return;
     const timer = setInterval(() => {
       // Cards travel right to left, which means scrolling forward through the row
       if (!document.hidden) move(1);
@@ -146,7 +149,7 @@ export const ProjectCarousel = ({ locale, projects, viewLabel, exploreLabel, a11
     return () => clearInterval(timer);
     // move only reads refs and values that are also dependencies here
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [still, hovering, focused, offscreen, maxPosition, count]);
+  }, [still, hovering, focused, dragging, offscreen, maxPosition, count]);
 
   const onScroll = () => {
     const list = scroller.current;
@@ -157,13 +160,55 @@ export const ProjectCarousel = ({ locale, projects, viewLabel, exploreLabel, a11
 
     // After a manual swipe to either end, step to the other copy so the row can keep going that way
     if (settle.current) clearTimeout(settle.current);
-    if (!loops || frame.current !== null) return;
+    if (!loops || frame.current !== null || drag.current) return;
     settle.current = setTimeout(() => {
       if (frame.current !== null) return;
       const at = Math.round(list.scrollLeft / width);
       if (at === 0) list.scrollLeft += count * width;
       else if (at >= count) list.scrollLeft -= count * width;
     }, 200);
+  };
+
+  const startDrag = (event: PointerEvent<HTMLUListElement>) => {
+    dragged.current = false;
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    const list = event.currentTarget;
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    landing.current = null;
+    if (settle.current) clearTimeout(settle.current);
+    list.style.scrollSnapType = 'none';
+    drag.current = { x: event.clientX, left: list.scrollLeft, pointer: event.pointerId };
+  };
+  const moveDrag = (event: PointerEvent<HTMLUListElement>) => {
+    const current = drag.current;
+    if (!current || current.pointer !== event.pointerId) return;
+    if (!event.buttons) { endDrag(event); return; }
+    const distance = event.clientX - current.x;
+    if (!dragged.current && Math.abs(distance) < 5) return;
+    if (!dragged.current) {
+      dragged.current = true;
+      setDragging(true);
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    const list = event.currentTarget;
+    const zoom = list.getBoundingClientRect().width / list.clientWidth || 1;
+    list.scrollLeft = current.left - distance / zoom;
+  };
+  const endDrag = (event: PointerEvent<HTMLUListElement>) => {
+    if (!drag.current) return;
+    drag.current = null;
+    setDragging(false);
+    const list = event.currentTarget;
+    const width = slideWidth();
+    if (dragged.current && width) slideTo(Math.round(list.scrollLeft / width), list.scrollLeft);
+    else list.style.scrollSnapType = '';
+  };
+  const suppressDragClick = (event: MouseEvent<HTMLUListElement>) => {
+    if (!dragged.current) return;
+    dragged.current = false;
+    event.preventDefault();
+    event.stopPropagation();
   };
 
   // The copy is decoration for the loop, so it is hidden from screen readers and the keyboard
@@ -180,13 +225,21 @@ export const ProjectCarousel = ({ locale, projects, viewLabel, exploreLabel, a11
       <ul
         ref={scroller}
         onScroll={onScroll}
-        className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain"
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
+        onPointerLeave={(event) => { if (!dragged.current) endDrag(event); }}
+        onClickCapture={suppressDragClick}
+        onDragStart={(event) => event.preventDefault()}
+        className={`no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain select-none ${dragging ? "cursor-grabbing [&_a]:cursor-grabbing" : "cursor-grab"}`}
       >
         {cards.map(({ project, copy }) => (
           <li
             key={`${project.id}-${copy}`}
             aria-hidden={copy || undefined}
-            className="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
+            className="w-[88%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
           >
             <ProjectCard
               project={project}
@@ -201,7 +254,7 @@ export const ProjectCarousel = ({ locale, projects, viewLabel, exploreLabel, a11
       </ul>
 
       {/* A link to every project on the left and the arrows on the right, on one line under the cards */}
-      <div className="mt-10 flex items-center justify-between gap-4 border-t border-white/10 pt-6">
+      <div className="mt-6 flex items-center justify-between gap-2 sm:mt-10 sm:gap-4 border-t border-white/10 pt-6">
         <Link
           href={`/${locale}/project`}
           className="group inline-flex min-h-11 items-center gap-3 text-[0.9375rem] font-medium text-white transition-colors duration-200 hover:text-accent"
