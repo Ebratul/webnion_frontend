@@ -90,7 +90,7 @@ export const AdminNav = ({ user, newInquiries, brand }: { user: AdminUser; newIn
         </Link>
         {sections.map(({ group, items }) => (
           <div key={group}>
-            <button type="button" aria-expanded={expanded[group] ?? items.some((item) => isActive(item.href))} onClick={() => setExpanded((current) => ({ ...current, [group]: !(current[group] ?? items.some((item) => isActive(item.href))) })) className="flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-sm font-semibold text-fg hover:bg-tint">{group}<ChevronDown aria-hidden className={`size-4 transition-transform ${ (expanded[group] ?? items.some((item) => isActive(item.href))) ? "rotate-180" : ""}`} /></button>
+            <button type="button" aria-expanded={expanded[group] ?? items.some((item) => isActive(item.href))} onClick={() => setExpanded((current) => ({ ...current, [group]: !(current[group] ?? items.some((item) => isActive(item.href))) }))} className="flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-sm font-semibold text-fg hover:bg-tint">{group}<ChevronDown aria-hidden className={`size-4 transition-transform ${ (expanded[group] ?? items.some((item) => isActive(item.href))) ? "rotate-180" : ""}`} /></button>
             <ul className={`${(expanded[group] ?? items.some((item) => isActive(item.href))) ? "block" : "hidden"} ml-3 space-y-0.5 border-l border-line pl-2`}>
               {items.map(({ href, label, Icon, badge }) => {
                 const active = isActive(href);
