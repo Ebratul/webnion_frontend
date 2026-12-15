@@ -272,6 +272,7 @@ export const AutoPosting = ({ initial }: { initial: AutoPostOverview }) => {
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => setSchedule((current) => ({ ...current, length: "short", pictures: 0 }))} className={quietButton}>Economy preset (text only)</button>
           <button type="button" disabled={!changed || busy === 'schedule'} onClick={() => saveSchedule({ intervalHours: schedule.intervalHours, length: schedule.length, pictures: schedule.pictures })} className={primaryButton}>
             {busy === 'schedule' ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Check aria-hidden className="size-4" />}
             Save schedule

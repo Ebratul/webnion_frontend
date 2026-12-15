@@ -14,9 +14,8 @@ html[data-admin][data-theme="dark"] {
   --muted: #a5adbe;
   --line: #313542;
 }
-/* Existing dark-only neutral utilities in admin forms, not white text on primary action buttons. */
 html[data-admin][data-theme="light"] :is(.hover\:text-white:hover, .focus\:text-white:focus) { color: var(--fg); }
-html[data-admin][data-theme="light"] :is(.bg-white\/5, .bg-white\/\[0\.05\], .bg-white\/\[0\.02\], .hover\:bg-white\/\[0\.05\]:hover) { background-color: var(--surface-2); }
+html[data-admin][data-theme="light"] :is(.bg-white\/5, .bg-white\/\[0\.05\], .bg-white\/\[0\.02\], .hover\:bg-white\/\[0\.05\]:hover, .hover\:bg-white\/\[0\.06\]:hover) { background-color: var(--surface-2); }
 html[data-admin][data-theme="light"] .text-amber-300 { color: #92400e; }
-html[data-admin][data-theme="light"] .text-red-400 { color: #b91c1c; }
-html[data-admin][data-theme="light"] .text-green-300 { color: #166534; }
+html[data-admin][data-theme="light"] :is(.text-red-400,.text-red-300) { color: #b91c1c; }
+html[data-admin][data-theme="light"] :is(.text-green-300,.text-emerald-300) { color: #166534; }

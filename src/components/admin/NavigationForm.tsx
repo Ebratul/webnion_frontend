@@ -60,11 +60,11 @@ const LinkList = ({ id, links, onChange, addLabel }: { id: string; links: NavLin
             </div>
             <RowButtons index={index} count={links.length} name={name} onMove={(delta) => onChange(move(links, index, delta))} onRemove={() => onChange(links.filter((_, at) => at !== index))} />
           </div>
-          {id === "header" && <div className="mt-4 border-l-2 border-line pl-3 sm:pl-5"><LinkList id={`submenu-${index}`} links={link.children ?? []} onChange={(children) => update(index, { ...link, children })} addLabel="Add Submenu Link" /></div>}
+          {id === "header" && <details className="mt-3 rounded-lg border border-line bg-surface-2/40 px-3 py-2"><summary className="cursor-pointer text-sm font-medium text-accent">Submenu · {link.children?.length ?? 0} links</summary><div className="mt-3 border-l border-line pl-3"><LinkList id={`submenu-${index}`} links={link.children ?? []} onChange={(children) => update(index, { ...link, children })} addLabel="Add Submenu Link" /></div></details>}
           </div>
         );
       })}
-      <button type="button" onClick={() => onChange([...links, { label: { en: '', bn: '' }, href: '' }])} className={quietButton}>
+      <button type="button" disabled={links.length >= (id === "header" || id.startsWith("submenu-") ? 12 : 20)} onClick={() => onChange([...links, { label: { en: '', bn: '' }, href: '' }])} className={`${quietButton} disabled:opacity-40`}>
         <Plus aria-hidden className="size-4" />
         {addLabel}
       </button>
