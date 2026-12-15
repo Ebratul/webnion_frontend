@@ -17,6 +17,7 @@ export const DEFAULT_CONTACT = {
 };
 
 export const DEFAULT_IMAGES = {
+  inquiryBackground: '/images/inquiry-technology.svg',
   outcomeFounder: '/images/outcomes/founder.webp',
   outcomeHandover: '/images/outcomes/client-handover.webp',
   outcomeTeam: '/images/outcomes/team-at-work.webp',

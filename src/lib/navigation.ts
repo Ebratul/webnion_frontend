@@ -9,6 +9,7 @@ import type { ContactSettings } from './site';
 export interface NavLink {
   label: LocalizedValue;
   href: string;
+  children?: NavLink[];
 }
 
 export const SOCIAL_NETWORKS = ['facebook', 'instagram', 'linkedin', 'youtube', 'x', 'tiktok', 'whatsapp', 'telegram', 'messenger', 'pinterest', 'threads', 'github', 'behance', 'dribbble', 'website'] as const;
@@ -147,7 +148,7 @@ export const withCurrentPaths = (navigation: NavigationSettings): NavigationSett
   for (const key of lists) {
     next[key] = navigation[key]?.map((link) => {
       const href = currentPath(link.href);
-      return { label: currentLabel(link.label, href), href };
+      return { label: currentLabel(link.label, href), href, ...(link.children ? { children: link.children.map((child) => { const path = currentPath(child.href); return { label: currentLabel(child.label, path), href: path }; }) } : {}) };
     }) as NavLink[];
   }
   return next;
@@ -165,7 +166,8 @@ export interface ResolvedLink {
   label: string;
   href: string;
   external: boolean;
+  children?: ResolvedLink[];
 }
 
 export const localizeLinks = (links: NavLink[], locale: Locale): ResolvedLink[] =>
-  links.map((link) => ({ label: link.label[locale] || link.label.en, href: resolveHref(link.href, locale), external: isExternal(link.href) }));
+  links.map((link) => ({ label: link.label[locale] || link.label.en, href: resolveHref(link.href, locale), external: isExternal(link.href), ...(link.children?.length ? { children: localizeLinks(link.children, locale) } : {}) }));

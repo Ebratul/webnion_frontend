@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n';
@@ -32,7 +33,7 @@ const Price = ({ plan, locale, taka }: { plan: PricingPlan; locale: Locale; taka
     <p className="mt-7 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
       <span className="inline-flex items-baseline gap-0.5">
         {symbolFirst && sign}
-        <span className="text-5xl font-medium leading-none tabular-nums text-[#111]"><RichText text={amount} /></span>
+        <span className="text-4xl sm:text-5xl font-medium leading-none tabular-nums text-[#111]"><RichText text={amount} /></span>
         {!symbolFirst && sign}
       </span>
       {plan.priceLabel && <span className="ml-1 text-sm text-[#6f6f6f]"><RichText text={plan.priceLabel} /></span>}
@@ -42,7 +43,7 @@ const Price = ({ plan, locale, taka }: { plan: PricingPlan; locale: Locale; taka
 
 // Laid out like the reference: name and badge, tagline, price, the button, what the plan offers, and an optional note
 // at the foot. Every card has the same rows, so they line up, and the highlighted plan stands out through colour alone.
-const Plan = ({ plan, t, locale, taka }: { plan: PricingPlan; t: Dictionary['pricing']; locale: Locale; taka: TakaPrices }) => (
+const Plan = ({ plan, t, locale, taka, preview }: { plan: PricingPlan; t: Dictionary['pricing']; locale: Locale; taka: TakaPrices; preview: boolean }) => (
   // The cards are light wherever they sit, so they keep the light theme's accent and tint, also on the dark Pricing page
   <li
     className={`flex flex-col rounded-3xl border p-6 sm:p-7 [--accent:var(--accent-light)] [--tint:color-mix(in_srgb,var(--primary)_8%,transparent)] lg:p-8 ${
@@ -51,7 +52,7 @@ const Plan = ({ plan, t, locale, taka }: { plan: PricingPlan; t: Dictionary['pri
   >
     <div className="flex min-h-8 items-center justify-between gap-3">
       <h3 className="text-xl font-semibold text-[#1a1a1a]"><RichText text={plan.name} /></h3>
-      {plan.badge && <span className="whitespace-nowrap rounded-full border border-primary/30 bg-tint px-3 py-1 text-xs font-medium text-accent"><RichText text={plan.badge} /></span>}
+      {plan.badge && <span className="max-w-[45%] break-words rounded-full border border-primary/30 bg-tint px-3 py-1 text-xs font-medium text-accent"><RichText text={plan.badge} /></span>}
     </div>
     <p className="mt-2 text-sm leading-snug text-[#6f6f6f] lg:min-h-10"><RichText text={plan.tagline} /></p>
 
@@ -66,7 +67,7 @@ const Plan = ({ plan, t, locale, taka }: { plan: PricingPlan; t: Dictionary['pri
     </ServiceLink>
 
     <ul className="mt-8 flex-1 space-y-3.5 border-t border-[#ececec] pt-7">
-      {plan.features.map((feature) => (
+      {(preview ? plan.features.slice(0, 5) : plan.features).map((feature) => (
         <li key={feature} className="flex items-start gap-3 text-[0.9375rem] leading-snug text-[#3d3d3d]">
           <span aria-hidden className={`mt-px grid size-5 shrink-0 place-items-center rounded-full ${plan.isFeatured ? 'bg-primary text-white' : 'bg-tint text-accent'}`}>
             <Check className="size-3" strokeWidth={3} />
@@ -76,7 +77,8 @@ const Plan = ({ plan, t, locale, taka }: { plan: PricingPlan; t: Dictionary['pri
       ))}
     </ul>
 
-    {plan.note && <p className="mt-8 text-xs leading-relaxed text-[#6f6f6f]"><RichText text={plan.note} /></p>}
+    {plan.note && <p className={`mt-5 text-xs leading-relaxed text-[#6f6f6f] ${preview ? "line-clamp-2" : ""}`}><RichText text={plan.note} /></p>}
+    {preview && <Link href={`/${locale}/pricing`} className="mt-5 text-center text-sm font-semibold text-accent underline-offset-4 hover:underline">{locale === "bn" ? "বিস্তারিত দেখুন" : "See more details"}</Link>}
   </li>
 );
 
@@ -88,18 +90,19 @@ export const PricingPlans = ({ locale, t, plans, taka, onDark = false }: Pricing
       <SectionHeading id="pricing-title" title={t.title} />
     </div>
 
-    <ul className={`reveal mx-auto grid max-w-xl gap-5 lg:max-w-none lg:grid-cols-3 ${onDark ? 'mt-10' : 'mt-12'}`}>
-      {plans.map((plan) => (
-        <Plan key={plan.id} plan={plan} t={t} locale={locale} taka={taka} />
+    <ul className={`reveal mx-auto grid auto-rows-fr max-w-xl gap-5 lg:max-w-none lg:grid-cols-3 ${onDark ? 'mt-10' : 'mt-6 sm:mt-8'}`}>
+      {(onDark ? plans : plans.slice(0, 3)).map((plan) => (
+        <Plan key={plan.id} plan={plan} t={t} locale={locale} taka={taka} preview={!onDark} />
       ))}
     </ul>
 
+    {!onDark && plans.length > 3 && <div className="mt-6 text-center"><Link href={`/${locale}/pricing`} className="font-semibold text-accent">{locale === 'bn' ? 'সব প্যাকেজ দেখুন' : 'See all plans'}</Link></div>}
     <p className={`reveal mx-auto max-w-2xl text-center text-xs leading-relaxed ${onDark ? 'mt-6 text-white/55' : 'mt-12 text-[#6f6f6f]'}`}><RichText text={t.note} /></p>
   </>
 );
 
 export const Pricing = (props: PricingProps) => (
-  <section id={SECTION_IDS.pricing} aria-labelledby="pricing-title" className="band-light section-y flush-light">
+  <section id={SECTION_IDS.pricing} aria-labelledby="pricing-title" className="band-light pb-10 pt-6 sm:pb-16 sm:pt-10 flush-light">
     <div className="container-page">
       <PricingPlans {...props} />
     </div>

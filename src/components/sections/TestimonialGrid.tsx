@@ -14,12 +14,12 @@ interface TestimonialGridProps {
 }
 
 const Identity = ({ item }: { item: Testimonial }) => (
-  <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/95 via-black/70 to-transparent p-5 pt-20 text-left text-white">
+  <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/95 via-black/70 to-transparent p-2 pt-10 sm:p-5 sm:pt-20 text-left text-white">
     {item.avatar && (
       <Image src={item.avatar} alt="" width={36} height={36} sizes="36px" className="size-9 shrink-0 rounded-full bg-white object-cover" />
     )}
     <span className="min-w-0">
-      <span translate="no" className="line-clamp-2 block text-base font-medium leading-snug [overflow-wrap:anywhere]"><RichText text={item.name} /></span>
+      <span translate="no" className="line-clamp-1 block text-xs sm:text-base font-medium leading-snug [overflow-wrap:anywhere]"><RichText text={item.name} /></span>
       <span className="block truncate text-xs text-white/75"><RichText text={item.role} /></span>
     </span>
   </div>
@@ -37,26 +37,29 @@ export const TestimonialGrid = ({ testimonials, t, a11y }: TestimonialGridProps)
     dialog.current?.showModal();
   };
 
+  const videos = testimonials.filter((item) => item.kind === 'VIDEO' && item.videoUrl);
+  const visible = videos.length ? videos : testimonials;
+  const isVideo = (item: Testimonial) => item.kind === 'VIDEO' && Boolean(item.videoUrl);
   return (
     <>
-      <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain px-5 md:-mx-8 md:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
-        {testimonials.map((item) => (
-          <li key={item.id} className="relative aspect-[3/4] w-[76%] shrink-0 snap-center overflow-hidden rounded-3xl bg-surface-2 sm:w-[42%] md:w-[40%] lg:w-auto">
-            {item.kind === 'VIDEO' && playingId === item.id && item.videoUrl ? (
+      <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {visible.slice(0, 8).map((item) => (
+          <li key={item.id} className="relative aspect-[3/4] min-w-0 overflow-hidden rounded-xl bg-surface-2 sm:rounded-3xl [&:nth-child(n+5)]:hidden lg:[&:nth-child(n+5)]:block">
+            {isVideo(item) && playingId === item.id && item.videoUrl ? (
               <video src={item.videoUrl} poster={item.image} controls autoPlay playsInline className="size-full bg-black object-contain">
                 <RichText text={t.videoUnsupported} />
               </video>
             ) : (
               <button
                 type="button"
-                onClick={() => (item.kind === 'VIDEO' ? setPlayingId(item.id) : openResult(item))}
+                onClick={() => (isVideo(item) ? setPlayingId(item.id) : openResult(item))}
                 className="group relative block size-full"
               >
                 {/* Visible text stays part of the button's name, so voice control users can say what they see */}
-                <span className="sr-only"><RichText text={item.kind === 'VIDEO' ? a11y.playVideo : a11y.viewResult} /> </span>
+                <span className="sr-only"><RichText text={isVideo(item) ? a11y.playVideo : a11y.viewResult} /> </span>
                 <Image src={item.image} alt="" fill sizes="(min-width: 1024px) 280px, (min-width: 640px) 42vw, 76vw" className="object-cover object-top" />
-                {item.kind === 'VIDEO' ? (
-                  <span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white transition-colors lg:bg-white/20 lg:backdrop-blur-md duration-200 group-hover:bg-primary">
+                {isVideo(item) ? (
+                  <span className="absolute left-1/2 top-1/2 grid size-11 sm:size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white transition-colors lg:bg-white/20 lg:backdrop-blur-md duration-200 group-hover:bg-primary">
                     <Play aria-hidden className="ml-0.5 size-6 fill-current" />
                   </span>
                 ) : (

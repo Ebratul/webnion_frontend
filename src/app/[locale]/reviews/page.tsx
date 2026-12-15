@@ -4,6 +4,7 @@ import { PageBanner } from '@/components/layout/PageBanner';
 import { PageShell } from '@/components/layout/PageShell';
 import { ImageReviews } from '@/components/reviews/ImageReviews';
 import { VideoReviews } from '@/components/reviews/VideoReviews';
+import { ClientLogos } from '@/components/sections/ClientLogos';
 import { FinalInquiry } from '@/components/sections/FinalInquiry';
 import { RatingSummary } from '@/components/sections/RatingSummary';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -39,7 +40,7 @@ export default async function ReviewsPage({ params }: PageProps) {
   const [dictionary, data] = await Promise.all([getSiteDictionary(locale), getHomeData(locale)]);
   const t = dictionary.reviewsPage;
   const videos = data.testimonials.filter((item) => item.kind === 'VIDEO' && item.videoUrl);
-  const messages = data.testimonials.filter((item) => item.kind === 'RESULT');
+  const messages = data.testimonials.filter((item) => item.kind === 'RESULT' || !item.videoUrl);
 
   return (
     <PageShell locale={locale}>
@@ -78,6 +79,7 @@ export default async function ReviewsPage({ params }: PageProps) {
         </>
       )}
 
+      {data.clients.length > 0 && <section className="container-page section-y"><SectionHeading title={dictionary.trust.label} /><div className="mt-8"><ClientLogos clients={data.clients} /></div></section>}
       <FinalInquiry locale={locale} t={dictionary.inquiry} closeLabel={dictionary.a11y.close} services={data.services} plans={data.pricingPlans} />
     </PageShell>
   );

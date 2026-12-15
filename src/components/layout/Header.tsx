@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, Mail, Menu, Phone, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Mail, Menu, Phone, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -59,6 +59,7 @@ const DrawerLinks = memo(function DrawerLinks({ links, pathname, locale, onNavig
                 <ArrowUpRight aria-hidden className="size-[1.125rem] text-muted transition-[translate,color] duration-300 group-hover/item:-translate-y-0.5 group-hover/item:translate-x-0.5 group-hover/item:text-primary dark:group-hover/item:text-accent" />
               )}
             </Link>
+            {!!link.children?.length && <details className="mb-3 ml-10"><summary className="cursor-pointer py-2 text-sm font-medium text-muted">{locale === "bn" ? "আরও দেখুন" : "Submenu"}</summary><ul className="space-y-1 border-l border-line pl-3">{link.children.map((child) => <li key={`${child.href}-${child.label}`}><Link href={child.href} {...(child.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} onClick={onNavigate} aria-current={pathname === child.href ? "page" : undefined} className="block py-2.5 text-sm hover:text-accent aria-[current=page]:text-accent"><RichText text={child.label} /></Link></li>)}</ul></details>}
           </li>
         );
       })}
@@ -71,7 +72,7 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
   const pathname = usePathname();
   // Nine links fit beside the buttons from 1280px. A longer menu (custom pages added to it) keeps the menu button up to
   // 1536px, so the links never run into the buttons.
-  const crowded = links.length > 9;
+  const crowded = links.length + links.filter((link) => link.children?.length).length > 9;
   const languageButton = settingFor(languages, withoutLocale(pathname)).button;
   const drawer = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -153,10 +154,11 @@ export const Header = ({ locale, nav, a11y, brand, links, button, contact, socia
         <nav aria-label={plainText(a11y.primaryNav)} className={`hidden ${crowded ? '2xl:block' : 'xl:block'}`}>
           <ul className="flex items-center gap-3.5">
             {links.map((link) => (
-              <li key={`${link.href}-${link.label}`}>
+              <li key={`${link.href}-${link.label}`} className="group/nav relative flex items-center gap-1">
                 <Link href={link.href} {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} aria-current={pathname === link.href ? 'page' : undefined} className="text-sm font-medium text-fg/90 transition-colors duration-200 hover:text-accent aria-[current=page]:text-accent">
                   <RichText text={link.label} />
                 </Link>
+                {!!link.children?.length && <><button type="button" aria-label={`${plainText(link.label)} submenu`} className="grid size-6 place-items-center text-muted"><ChevronDown className="size-3.5" /></button><ul className="invisible absolute left-0 top-full z-50 min-w-48 max-w-72 translate-y-1 rounded-xl border border-line bg-bg p-2 opacity-0 shadow-xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100 group-focus-within/nav:visible group-focus-within/nav:translate-y-0 group-focus-within/nav:opacity-100">{link.children.map((child) => <li key={`${child.href}-${child.label}`}><Link href={child.href} {...(child.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} aria-current={pathname === child.href ? "page" : undefined} className="block rounded-lg px-3 py-2.5 text-sm text-fg hover:bg-surface-2 hover:text-accent aria-[current=page]:text-accent"><RichText text={child.label} /></Link></li>)}</ul></>}
               </li>
             ))}
           </ul>
