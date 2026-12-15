@@ -43,7 +43,7 @@ const LinkList = ({ id, links, onChange, addLabel }: { id: string; links: NavLin
       {links.map((link, index) => {
         const name = link.label.en || `link ${index + 1}`;
         return (
-          <div key={index} className="flex flex-wrap items-end gap-3 rounded-xl border border-line p-4 sm:flex-nowrap">
+          <div key={index} className="rounded-xl border border-line p-4"><div className="flex flex-wrap items-end gap-3 sm:flex-nowrap">
             <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-3">
               <div>
                 <label htmlFor={`${id}-${index}-en`} className={smallLabel}>Label, English</label>
@@ -59,6 +59,8 @@ const LinkList = ({ id, links, onChange, addLabel }: { id: string; links: NavLin
               </div>
             </div>
             <RowButtons index={index} count={links.length} name={name} onMove={(delta) => onChange(move(links, index, delta))} onRemove={() => onChange(links.filter((_, at) => at !== index))} />
+          </div>
+          {id === "header" && <div className="mt-4 border-l-2 border-line pl-3 sm:pl-5"><LinkList id={`submenu-${index}`} links={link.children ?? []} onChange={(children) => update(index, { ...link, children })} addLabel="Add Submenu Link" /></div>}
           </div>
         );
       })}
@@ -113,9 +115,9 @@ export const NavigationForm = ({ initial, services }: { initial: NavigationSetti
     setError(null);
     setProblems([]);
     // Empty rows are dropped, and a missing Bangla label uses the English one
-    const links = (list: NavLink[]) => list.filter((link) => (link.label.en.trim() || link.label.bn.trim()) && link.href.trim()).map((link) => ({ label: cleanLabel(link.label), href: ownSite(link.href) }));
+    const links = (list: NavLink[], nested = false): NavLink[] => list.filter((link) => (link.label.en.trim() || link.label.bn.trim()) && link.href.trim()).map((link) => ({ label: cleanLabel(link.label), href: ownSite(link.href), ...(nested && link.children?.length ? { children: links(link.children) } : {}) }));
     const payload: NavigationSettings = {
-      header: links(nav.header),
+      header: links(nav.header, true),
       headerButton: { href: ownSite(nav.headerButton.href) || '/contact' },
       footerQuick: links(nav.footerQuick),
       footerCompany: links(nav.footerCompany ?? []),
