@@ -1,0 +1,22 @@
+html[data-admin][data-theme="light"] {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #f3f4f8;
+  --fg: #20243a;
+  --muted: #626b80;
+  --line: #e0e3eb;
+}
+html[data-admin][data-theme="dark"] {
+  --bg: #101117;
+  --surface: #181a23;
+  --surface-2: #222531;
+  --fg: #f2f3f7;
+  --muted: #a5adbe;
+  --line: #313542;
+}
+/* Existing dark-only neutral utilities in admin forms, not white text on primary action buttons. */
+html[data-admin][data-theme="light"] :is(.hover\:text-white:hover, .focus\:text-white:focus) { color: var(--fg); }
+html[data-admin][data-theme="light"] :is(.bg-white\/5, .bg-white\/\[0\.05\], .bg-white\/\[0\.02\], .hover\:bg-white\/\[0\.05\]:hover) { background-color: var(--surface-2); }
+html[data-admin][data-theme="light"] .text-amber-300 { color: #92400e; }
+html[data-admin][data-theme="light"] .text-red-400 { color: #b91c1c; }
+html[data-admin][data-theme="light"] .text-green-300 { color: #166534; }
