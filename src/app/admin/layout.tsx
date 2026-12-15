@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { fontClasses } from '@/lib/fonts';
 import '../globals.css';
+import './admin-theme.css';
 import { BrandStyle } from '@/components/layout/BrandStyle';
 import { getBrandOrDefault } from '@/lib/siteSettings';
 
@@ -14,7 +15,8 @@ export default async function AdminRootLayout({ children }: { children: ReactNod
   const brand = await getBrandOrDefault();
 
   return (
-    <html lang="en" data-theme="dark" className={fontClasses} style={{ scrollBehavior: 'auto' }}>
+    <html lang="en" data-theme="dark" data-admin suppressHydrationWarning className={fontClasses} style={{ scrollBehavior: 'auto' }}>
+      <head><script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.theme=localStorage.getItem('webnion-admin-theme')==='light'?'light':'dark'}catch{}" }} /></head>
       <body>
         <BrandStyle primaryColor={brand.primaryColor} />
         {children}

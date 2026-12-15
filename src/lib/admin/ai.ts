@@ -78,7 +78,7 @@ export const providerLabel = (provider: string) => PROVIDER_LABELS[provider] ?? 
 // Examples only: the admin can type any model name the provider accepts, and Test checks it
 export const MODEL_EXAMPLES: Record<ModelSlot, Record<string, string[]>> = {
   chat: {
-    openai: ['gpt-5-mini', 'gpt-4.1-mini'],
+    openai: ['gpt-6-luna', 'gpt-6.1-terra'],
     anthropic: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
     google_genai: ['gemini-2.5-flash'],
     groq: ['llama-3.3-70b-versatile'],
@@ -86,7 +86,7 @@ export const MODEL_EXAMPLES: Record<ModelSlot, Record<string, string[]>> = {
     huggingface: ['Qwen/Qwen2.5-7B-Instruct'],
   },
   writing: {
-    openai: ['gpt-5', 'gpt-4.1'],
+    openai: ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol'],
     anthropic: ['claude-opus-5-5', 'claude-sonnet-5-5'],
     google_genai: ['gemini-2.5-pro'],
     groq: ['llama-3.3-70b-versatile'],

@@ -18,10 +18,9 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
 
   return (
     <div className="min-h-svh">
-      <AdminNav user={user} newInquiries={newInquiries} brand={{ siteName: brand.siteName, logoOnDark: brand.logoOnDark }} />
+      <AdminNav user={user} newInquiries={newInquiries} brand={{ siteName: brand.siteName, logoOnDark: brand.logoOnDark, logoOnLight: brand.logoOnLight }} />
       <main className="relative lg:pl-[17rem]">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_100%_at_50%_0%,color-mix(in_srgb,var(--primary)_13%,transparent),transparent)]" />
-        <div className="relative mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-10 lg:py-10">{children}</div>
+        <div className="relative mx-auto max-w-[100rem] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">{children}</div>
       </main>
       {assistant?.available && <ChatWidget locale="en" t={getDictionary('en').chat} config={assistant} endpoint="/api/admin/ai/chat/admin" storageKey="webnion-admin-chat" admin />}
     </div>
