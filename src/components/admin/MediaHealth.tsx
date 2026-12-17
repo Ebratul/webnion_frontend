@@ -10,7 +10,8 @@ const referenceLink = (ref: MissingFile['references'][number]) => {
   const resource = ({ team_members: 'team', client_logos: 'clients' } as Record<string, string>)[ref.resource] ?? ref.resource.replaceAll('_', '-');
   return '/admin/' + resource + '/' + encodeURIComponent(ref.id);
 };
-type Storage = { directory: string; insideApp: boolean; writable: boolean };
+// `production` is missing from older APIs, which reported insideApp only in production
+type Storage = { directory: string; insideApp: boolean; writable: boolean; production?: boolean };
 type Report = { checked: number; missing: MissingFile[]; canRestore: boolean; storage?: Storage | null };
 
 export const MediaHealth = () => {
@@ -83,9 +84,11 @@ export const MediaHealth = () => {
               New uploads are saved in <code>{report.storage.directory}</code>.{' '}
               {!report.storage.writable
                 ? 'The API cannot write to this folder, so uploads will fail.'
-                : report.storage.insideApp
-                  ? 'This folder is inside the application, so the next deploy deletes these files. Set UPLOAD_DIR to a folder outside it.'
-                  : 'It is outside the application folder, so deploys keep these files.'}
+                : report.storage.insideApp && report.storage.production === false
+                  ? 'This folder is inside the application because the API is not running with NODE_ENV=production. That is fine on a developer\'s computer, but on the live server set NODE_ENV=production (or UPLOAD_DIR to a folder outside the application), or the next deploy deletes these files.'
+                  : report.storage.insideApp
+                    ? 'This folder is inside the application, so the next deploy deletes these files. Set UPLOAD_DIR to a folder outside it.'
+                    : 'It is outside the application folder, so deploys keep these files.'}
             </p>
           )}
           {report.missing.length === 0 ? <p className="text-sm text-muted">All referenced local uploads are available.</p> : (
