@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import type { Locale } from '@/i18n/config';
 import type { ContentBlock } from '@/lib/types';
 import { RichText } from './RichText';

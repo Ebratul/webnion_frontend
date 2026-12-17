@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import Link from 'next/link';
 import type { Locale } from '@/i18n/config';
 import type { Service } from '@/lib/types';

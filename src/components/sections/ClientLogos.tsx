@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import type { ClientLogo } from '@/lib/types';
 export const ClientLogos = ({ clients }: { clients: ClientLogo[] }) => (
   <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 sm:gap-4">
@@ -11,3 +11,4 @@ export const ClientLogos = ({ clients }: { clients: ClientLogo[] }) => (
     ))}
   </ul>
 );
+

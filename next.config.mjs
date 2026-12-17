@@ -14,7 +14,11 @@ var nextConfig = {
   // so saved paths stay the same if the API moves. API_URL must be set when building.
   async rewrites() {
     if (!process.env.API_URL) return [];
-    return [{ source: "/uploads/:path*", destination: `${new URL(process.env.API_URL).origin}/uploads/:path*` }];
+    const origin = new URL(process.env.API_URL).origin;
+    return [
+      { source: "/uploads/:path*", destination: `${origin}/uploads/:path*` },
+      { source: "/public/uploads/:path*", destination: `${origin}/uploads/:path*` }
+    ];
   },
   // The blog is called Insights now. Old links and search results keep working, query strings included.
   async redirects() {
@@ -42,3 +46,4 @@ var next_config_default = nextConfig;
 export {
   next_config_default as default
 };
+

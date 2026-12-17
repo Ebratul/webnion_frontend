@@ -1,7 +1,8 @@
 'use client';
 
 import { ChevronDown, ExternalLink, FileText, LayoutDashboard, LogOut, Menu, Moon, Sun } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
+import { DEFAULT_BRAND } from '@/lib/site';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -63,7 +64,7 @@ export const AdminNav = ({ user, newInquiries, brand }: { user: AdminUser; newIn
     <aside className="relative z-30 border-b border-line bg-surface lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[17rem] lg:flex-col lg:border-b-0 lg:border-r">
       <div className="flex items-center justify-between gap-3 px-5 py-4 lg:px-6 lg:py-7">
         <Link href="/admin" aria-label={`${brand.siteName} Admin`} className="flex min-h-10 items-center gap-3">
-          <Image src={brand.logoOnDark} alt="" width={229} height={42} priority unoptimized className="hidden h-5 w-auto max-w-[9rem] object-contain dark:block" /><Image src={brand.logoOnLight} alt="" width={229} height={42} priority unoptimized className="h-5 w-auto max-w-[9rem] object-contain dark:hidden" />
+          <Image src={brand.logoOnDark} fallbackSrc={DEFAULT_BRAND.logoOnDark} alt="" width={229} height={42} priority unoptimized className="hidden h-5 w-auto max-w-[9rem] object-contain dark:block" /><Image src={brand.logoOnLight} fallbackSrc={DEFAULT_BRAND.logoOnLight} alt="" width={229} height={42} priority unoptimized className="h-5 w-auto max-w-[9rem] object-contain dark:hidden" />
           <span className="rounded-full bg-tint px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-accent">Admin</span>
         </Link>
         <button type="button" onClick={toggleTheme} aria-label="Toggle admin theme" className="grid size-9 shrink-0 place-items-center rounded-lg border border-line text-fg"><Moon className="size-4 dark:hidden" /><Sun className="hidden size-4 dark:block" /></button>

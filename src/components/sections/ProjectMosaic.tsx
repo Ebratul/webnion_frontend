@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import Link from 'next/link';
 import type { Locale } from '@/i18n/config';
 import type { Project } from '@/lib/types';

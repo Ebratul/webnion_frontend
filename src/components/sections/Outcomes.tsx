@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
+import { DEFAULT_IMAGES } from '@/lib/site';
 import type { Dictionary } from '@/i18n';
 import { SECTION_IDS } from '@/lib/site';
 import { getSiteImages } from '@/lib/siteSettings';
@@ -29,13 +30,13 @@ export const Outcomes = async ({ t }: { t: Dictionary['outcomes'] }) => {
             </LineReveal>
 
             <div className="reveal grid grid-cols-2 gap-5">
-              <Image src={images.outcomeFounder} alt={t.photoFounder} width={560} height={644} sizes="(min-width: 768px) 260px, 45vw" className={`aspect-[5/6] w-full object-top ${photoClass}`} />
-              <Image src={images.outcomeHandover} alt={t.photoHandover} width={560} height={644} sizes="(min-width: 768px) 260px, 45vw" className={`aspect-[5/6] w-full ${photoClass}`} />
+              <Image src={images.outcomeFounder} fallbackSrc={DEFAULT_IMAGES.outcomeFounder} alt={t.photoFounder} width={560} height={644} sizes="(min-width: 768px) 260px, 45vw" className={`aspect-[5/6] w-full object-top ${photoClass}`} />
+              <Image src={images.outcomeHandover} fallbackSrc={DEFAULT_IMAGES.outcomeHandover} alt={t.photoHandover} width={560} height={644} sizes="(min-width: 768px) 260px, 45vw" className={`aspect-[5/6] w-full ${photoClass}`} />
             </div>
           </div>
 
           <div className="reveal relative aspect-[5/6] md:aspect-auto md:min-h-[36rem]">
-            <Image src={images.outcomeTeam} alt={t.photoTeam} fill sizes="(min-width: 768px) 520px, 100vw" className={photoClass} />
+            <Image src={images.outcomeTeam} fallbackSrc={DEFAULT_IMAGES.outcomeTeam} alt={t.photoTeam} fill sizes="(min-width: 768px) 520px, 100vw" className={photoClass} />
           </div>
         </div>
 

@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -22,3 +22,4 @@ export const CardCover = ({ src, href, priority = false, wide = false, children 
     {children}
   </div>
 );
+

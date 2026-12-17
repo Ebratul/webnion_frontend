@@ -1,6 +1,6 @@
 import { ArrowLeft, CalendarDays, Clock, UserRound } from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PageHero } from '@/components/layout/PageHero';

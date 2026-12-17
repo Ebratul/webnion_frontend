@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import type { Testimonial } from '@/lib/types';
 import { RichText, plainText } from '../ui/RichText';
 

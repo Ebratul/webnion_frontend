@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import { useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
 import type { Dictionary } from '@/i18n';
 import type { Locale } from '@/i18n/config';
@@ -143,3 +143,4 @@ export const ImageReviews = ({ items, t, a11y, locale }: ImageReviewsProps) => {
     </>
   );
 };
+

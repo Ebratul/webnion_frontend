@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import type { Dictionary } from '@/i18n';
 import type { Locale } from '@/i18n/config';
 import { formatScore } from '@/lib/format';

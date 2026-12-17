@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import type { Dictionary } from '@/i18n';
 import { getContact } from '@/lib/siteSettings';
 import type { Faq, TeamMember } from '@/lib/types';

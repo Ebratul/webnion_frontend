@@ -1,7 +1,7 @@
 'use client';
 
 import { Play } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import { useEffect, useRef, useState } from 'react';
 import type { Dictionary } from '@/i18n';
 import type { Locale } from '@/i18n/config';
@@ -67,3 +67,4 @@ export const VideoReviews = ({ items, t, unsupported, locale }: VideoReviewsProp
     ))}
   </ShowMoreGrid>
 );
+

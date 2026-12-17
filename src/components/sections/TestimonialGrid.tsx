@@ -1,7 +1,7 @@
 'use client';
 
 import { Play, X } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import { useRef, useState } from 'react';
 import type { Dictionary } from '@/i18n';
 import type { Testimonial } from '@/lib/types';

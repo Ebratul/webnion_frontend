@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import type { Dictionary } from '@/i18n';
 import type { Technology } from '@/lib/types';
 import { DraggableMarquee } from '../ui/DraggableMarquee';

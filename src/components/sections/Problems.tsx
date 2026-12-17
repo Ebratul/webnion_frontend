@@ -1,5 +1,6 @@
 import { Zap } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
+import { DEFAULT_IMAGES } from '@/lib/site';
 import type { Dictionary } from '@/i18n';
 import { SECTION_IDS } from '@/lib/site';
 import { getSiteImages } from '@/lib/siteSettings';
@@ -41,7 +42,7 @@ export const Problems = async ({ t }: { t: Dictionary['problems'] }) => {
           <figure className="problems-picture relative">
             <div className="relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-2 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)]">
               <Image
-                src={images.problems}
+                src={images.problems} fallbackSrc={DEFAULT_IMAGES.problems}
                 alt={t.imageAlt}
                 width={1400}
                 height={933}

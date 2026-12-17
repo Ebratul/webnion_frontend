@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { ADMIN_LOGIN_PATH } from '@/lib/admin/constants';
 import { MAIL_PRESETS, type IntegrationsData, type MailSettings, type MediaSettings } from '@/lib/admin/integrations';
+import { MediaHealth } from './MediaHealth';
 import { cardClass, cardPadding, inputClass, labelClass, primaryButton, quietButton } from './ui';
 
 type Result = { kind: 'ok' | 'error'; text: string } | null;
@@ -362,7 +363,7 @@ const MediaCard = ({ data, onSaved }: { data: IntegrationsData; onSaved: (data: 
           <Message result={result} />
         </div>
       </form>
-      <p className="mt-5 text-xs text-muted">Only new uploads move. Pictures and videos uploaded before keep working from where they are.</p>
+      <p className="mt-5 text-xs text-muted">New uploads use the selected storage. Use Media Health below to find any original local files that are missing after a deployment.</p>
     </Card>
   );
 };
@@ -379,6 +380,7 @@ export const EmailStorageForm = ({ initial, adminEmail }: { initial: Integration
       )}
       <EmailCard data={data} adminEmail={adminEmail} onSaved={setData} />
       <MediaCard data={data} onSaved={setData} />
+      <MediaHealth />
       <p className="text-xs leading-relaxed text-muted">
         Server keys such as the database address, the login secret and the encryption key stay in the hosting’s environment settings: they are
         needed before this screen can even load, and changing them here could lock everyone out.

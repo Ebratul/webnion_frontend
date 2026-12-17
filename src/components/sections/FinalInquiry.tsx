@@ -1,4 +1,5 @@
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
+import { DEFAULT_IMAGES } from '@/lib/site';
 import { Send } from 'lucide-react';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n';
@@ -35,7 +36,7 @@ export const FinalInquiry = async ({ locale, t, closeLabel, services, plans }: F
       <div className="container-page">
         {/* A dark panel in both themes, lit by two curved purple lines rising from its lower corners and a short line at the top */}
         <div className="inquiry-panel band-dark relative isolate overflow-hidden rounded-[2rem] px-4 py-12 text-center sm:px-10 sm:py-20 lg:py-24">
-          <Image src={images.inquiryBackground} alt="" fill sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" unoptimized={images.inquiryBackground.endsWith(".svg")} />
+          <Image src={images.inquiryBackground} fallbackSrc={DEFAULT_IMAGES.inquiryBackground} alt="" fill sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" unoptimized={images.inquiryBackground.endsWith(".svg")} />
           <div aria-hidden className="absolute inset-0 -z-10 bg-black/60" />
           <span aria-hidden className="absolute left-1/2 top-0 h-0.5 w-20 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_24px_4px_color-mix(in_srgb,var(--primary)_70%,transparent)]" />
 
@@ -71,3 +72,4 @@ export const FinalInquiry = async ({ locale, t, closeLabel, services, plans }: F
     </section>
   );
 };
+

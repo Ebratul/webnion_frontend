@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
 import type { CSSProperties } from 'react';
 import type { Dictionary } from '@/i18n';
 import { SECTION_IDS } from '@/lib/site';
@@ -75,3 +75,4 @@ export const DeliveryStories = ({ t, stories }: DeliveryStoriesProps) => {
     </section>
   );
 };
+

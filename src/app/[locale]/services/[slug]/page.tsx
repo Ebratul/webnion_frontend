@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Phone, Plus } from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/ui/SafeImage';
+import { DEFAULT_IMAGES } from '@/lib/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PageBanner } from '@/components/layout/PageBanner';
@@ -128,7 +129,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
           )}
 
           <div className="band-dark relative overflow-hidden rounded-2xl">
-            <Image src={siteImages.serviceContactCard} alt="" width={600} height={505} sizes="320px" className="w-full" />
+            <Image src={siteImages.serviceContactCard} fallbackSrc={DEFAULT_IMAGES.serviceContactCard} alt="" width={600} height={505} sizes="320px" className="w-full" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent p-5 pt-16">
               <p translate="no" className="text-lg font-semibold">Webnion</p>
               <p className="text-sm"><RichText text={t.tagline} /></p>
