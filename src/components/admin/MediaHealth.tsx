@@ -10,7 +10,8 @@ const referenceLink = (ref: MissingFile['references'][number]) => {
   const resource = ({ team_members: 'team', client_logos: 'clients' } as Record<string, string>)[ref.resource] ?? ref.resource.replaceAll('_', '-');
   return '/admin/' + resource + '/' + encodeURIComponent(ref.id);
 };
-type Report = { checked: number; missing: MissingFile[]; canRestore: boolean };
+type Storage = { directory: string; insideApp: boolean; writable: boolean };
+type Report = { checked: number; missing: MissingFile[]; canRestore: boolean; storage?: Storage | null };
 
 export const MediaHealth = () => {
   const [report, setReport] = useState<Report | null>(null);
@@ -77,6 +78,16 @@ export const MediaHealth = () => {
               </div>
             ))}
           </div>
+          {report.storage && (
+            <p className={`break-all text-sm ${report.storage.insideApp || !report.storage.writable ? 'text-red-500' : 'text-muted'}`}>
+              New uploads are saved in <code>{report.storage.directory}</code>.{' '}
+              {!report.storage.writable
+                ? 'The API cannot write to this folder, so uploads will fail.'
+                : report.storage.insideApp
+                  ? 'This folder is inside the application, so the next deploy deletes these files. Set UPLOAD_DIR to a folder outside it.'
+                  : 'It is outside the application folder, so deploys keep these files.'}
+            </p>
+          )}
           {report.missing.length === 0 ? <p className="text-sm text-muted">All referenced local uploads are available.</p> : (
             <>
               <p className="text-sm text-muted">{report.canRestore ? 'Choose the original file from your backup. Restoring it keeps its existing address and fixes every record that uses it, without replacing other photos.' : 'This hosting environment cannot retain local files. Replace these files in their original records with durable cloud uploads.'}</p>
